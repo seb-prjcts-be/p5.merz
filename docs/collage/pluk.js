@@ -112,7 +112,6 @@ function bounds(j){
   const [, ,w,h]=crop(j),bw=j.width*8;
   return [bw,bw*h/w];
 }
-function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
 // Canvas surface for the two p5.Image operations used by fragment.bau().
 const outputSurface={
   createImage(w,h){
@@ -135,29 +134,35 @@ function print(j,target){
   if(j.cut==='tear')piece.riss(.95*k,1931+j.id);
   if(j.mode==='duo')piece.duoton(j.dark,j.light,{contrast:j.contrast/100});
   const a=piece.bau(outputSurface).canvas;
-  if(j.mode==='duo')return a;
-  const g=a.getContext('2d');
-  if(j.mode==='raw'&&j.contrast===100)return a;
-  const buffer=g.getImageData(0,0,a.width,a.height),p=buffer.data,dark=rgb(j.dark),light=rgb(j.light);
-  const gain=j.contrast/100,dots=j.mode==='dots',pitch=Math.max(3,Math.max(a.width,a.height)/83);
-  const table=new Uint8ClampedArray(768);
-  for(let i=0;i<256;i++)for(let q=0;q<3;q++)table[i*3+q]=dark[q]+(light[q]-dark[q])*i/255;
-  for(let i=0;i<p.length;i+=4){
-    if(!p[i+3])continue;
-    if(j.mode==='raw'){
-      for(let q=0;q<3;q++)p[i+q]=(p[i+q]-128)*gain+128;
+  finishInk(a, j.mode, j.contrast, j.dark, j.light);
+  return a;
+}
+function finishInk(canvas, mode, contrast, shadow, highlight) {
+  if (mode === 'duo' || (mode === 'raw' && contrast === 100)) return;
+  const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const ctx = canvas.getContext('2d');
+  const {width, height} = canvas;
+  const buffer = ctx.getImageData(0,0,width,height);
+  const pixels = buffer.data;
+  const dark = rgb(shadow), light = rgb(highlight);
+  const gain = contrast / 100;
+  const pitch = Math.max(3, Math.max(width,height) / 83);
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (!pixels[i+3]) continue;
+    if (mode === 'raw') {
+      for (let c = 0; c < 3; c++) pixels[i+c] = (pixels[i+c]-128) * gain + 128;
       continue;
     }
-    let l=clamp((((p[i]*54+p[i+1]*183+p[i+2]*19)/256)-128)*gain+128,0,255);
-    if(dots){
-      const u=(i/4%a.width)/pitch,v=Math.floor(i/4/a.width)/pitch;
-      const s=u*.94+v*.342,t=-u*.342+v*.94;
-      const r=(s-Math.round(s))**2+(t-Math.round(t))**2;
-      l=clamp((l/255+r*2.35-1)*Math.min(12,pitch)*255+127,0,255);
-    }
-    const k=3*Math.round(l);p[i]=table[k];p[i+1]=table[k+1];p[i+2]=table[k+2];
+    const grey = (54 * pixels[i] + 183 * pixels[i+1] + 19 * pixels[i+2]) / 256;
+    const value = Math.max(0, Math.min(255, (grey-128) * gain + 128));
+    const u = (i/4 % width) / pitch, v = Math.floor(i/4/width) / pitch;
+    const s = u * .94 + v * .342, t = -u * .342 + v * .94;
+    const r = (s-Math.round(s))**2 + (t-Math.round(t))**2;
+    const tone = (value/255 + r*2.35 - 1) * Math.min(12,pitch) * 255 + 127;
+    const mix = Math.round(Math.max(0, Math.min(255, tone))) / 255;
+    for (let c = 0; c < 3; c++) pixels[i+c] = dark[c] + (light[c]-dark[c]) * mix;
   }
-  g.putImageData(buffer,0,0);return a;
+  ctx.putImageData(buffer,0,0);
 }
 function raster(j,preview=false){
   const max=preview?690:1900;
@@ -481,6 +486,88 @@ function saveSketch(){
   ].join(String.fromCharCode(10));
   saveText(code,'sketch.js','text/javascript');
 }
+// This function also goes into the p5 sketch. Its arguments are the values
+// a maker can change in sketch.js.
+function makePrint(photo, layer) {
+  let [x, y, w, h] = layer.crop;
+  let shape = layer.edge === 'oval' ? 'oval' : 'rect';
+  let scale = Math.min(1, 1900 / Math.max(w, h));
+  if (scale < 1) {
+    photo = photo.get(x, y, w, h);
+    photo.resize(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
+    x = y = 0;
+    w = photo.width;
+    h = photo.height;
+  }
+  let piece = Merz.pluk(photo, x, y, w, h, { shape });
+  if (layer.edge === 'tear') piece.riss(.95 * scale, layer.seed);
+  if (layer.print === 'duo') {
+    piece.duoton(layer.dark, layer.light, { contrast: layer.contrast / 100 });
+  }
+  let cut = piece.bau();
+  finishInk(cut.canvas, layer.print, layer.contrast, layer.dark, layer.light);
+  return cut;
+}
+
+async function saveEditableSketch() {
+  // A scan can supply several cuts. Keep one copy, and leave unused scans out.
+  const used = [...new Set(stack.map(item => item.src))];
+  const layers = record().layers.map((layer, i) => ({
+    source: used.indexOf(stack[i].src),
+    crop: layer.crop,
+    edge: layer.edge, seed: layer.seed, print: layer.print,
+    dark: layer.dark, light: layer.light, contrast: layer.contrast,
+    x: layer.x, y: layer.y, width: layer.width, angle: layer.angle
+  }));
+  const scans = used.map(index => sources[index]);
+  const credits = scans.map(({ name, by, url, rights }) => ({ name, by, url, rights }));
+  try {
+    const images = await Promise.all(scans.map(async scan => {
+      if (scan.data.startsWith('data:')) return scan.data;
+      const response = await fetch(scan.data);
+      if (!response.ok) throw new Error('Missing scan');
+      return dataFor(await response.blob());
+    }));
+    const code = `// Pluk · p5.js 2.x and p5.merz
+// Each crop starts at the top left of the scan, in pixels.
+// The x and y of the print mark its centre on the sheet.
+// Try 'oval' in place of 'tear', or change the dark ink.
+// Edges: rect, oval, tear. Prints: duo, dots, raw.
+let layers = ${JSON.stringify(layers, null, 2)};
+
+async function setup() {
+  pixelDensity(1);
+  createCanvas(1600, 2000);
+  noLoop();
+  imageMode(CENTER);
+  background('#efe9d8');
+  let scans = [];
+  for (let file of images) scans.push(await loadImage(file));
+  for (let layer of layers) {
+    let cut = makePrint(scans[layer.source], layer);
+    let height = layer.width * layer.crop[3] / layer.crop[2];
+    push();
+    translate(layer.x, layer.y);
+    rotate(radians(layer.angle));
+    image(cut, 0, 0, layer.width, height);
+    pop();
+  }
+}
+
+${makePrint.toString()}
+
+${finishInk.toString()}
+
+// Each source number refers to the same entry in both lists.
+let credits = ${JSON.stringify(credits, null, 2).replaceAll('<', '\\u003c')};
+let images = ${JSON.stringify(images, null, 2)};
+`;
+    saveText(MerzEditor.standalone(code), 'sketch.js', 'text/javascript');
+  } catch {
+    notify('Could not include the scans. Check your connection and try again.');
+  }
+}
+
 async function saveProject(){
   if(!$('desk-js').src){saveDocument(template,sources);return}
   try{
@@ -493,7 +580,7 @@ async function saveProject(){
       {...s,data:await dataFor(await (await local(s.data)).blob())}));
     const doc=new DOMParser().parseFromString(template,'text/html');
     doc.querySelectorAll('[data-online]').forEach(n=>n.remove());
-    for(const id of ['desk-css','merz-lib','desk-js']){
+    for(const id of ['desk-css','merz-lib','editor-js','desk-js']){
       const node=doc.getElementById(id);
       const inline=doc.createElement(id==='desk-css'?'style':'script');
       inline.id=id;
@@ -563,6 +650,7 @@ function bind(){
   const close=()=>$('export').close();
   $('png').onclick=()=>{close();finish();savePNG(sheet,'Pluk.png')};
   $('record').onclick=()=>{close();saveText(JSON.stringify(record(),null,2),'Pluk-sources.json','application/json')};
+  $('editable').onclick=()=>{close();saveEditableSketch()};
   $('sketch').onclick=()=>{close();saveSketch()};
   $('project').onclick=()=>{close();saveProject()};
   $('fragment').onclick=()=>savePNG(print(current(),3700),'Pluk-cut-'+(stack.indexOf(current())+1)+'.png');

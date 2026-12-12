@@ -5,7 +5,9 @@ let jahr = 11;
 let schnitt = 0;
 
 async function setup() {
-  createCanvas(600, 820, WEBGL).parent('drawing');
+  const canvas = createCanvas(600, 820, WEBGL);
+  const holder = document.getElementById('drawing');
+  if (holder) canvas.parent(holder);
   pixelDensity(1);
   const farbe = Merz.farbe;
   const grotesk = await Merz.schrift('grotesk');

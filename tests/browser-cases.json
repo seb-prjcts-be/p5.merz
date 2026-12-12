@@ -19,5 +19,6 @@
   "werk-min-browser.html",
   "direct-browser.html",
   "direct-min-browser.html",
-  "examples-browser.html"
+  "examples-browser.html",
+  "examples-browser.html?editor=1"
 ]

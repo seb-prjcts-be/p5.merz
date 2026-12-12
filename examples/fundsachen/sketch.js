@@ -1,6 +1,8 @@
 // Found pieces from the cover of Merz 8/9 (1924) beside the geometric alphabet.
 async function setup() {
-  createCanvas(600, 760).parent('drawing');
+  const canvas = createCanvas(600, 760);
+  const holder = document.getElementById('drawing');
+  if (holder) canvas.parent(holder);
   noLoop();
   const farbe = Merz.farbe;
   background(farbe.grau);

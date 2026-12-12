@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print a strip | p5.merz</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="site.css?v=4">
+  <link rel="stylesheet" href="strips.css">
+  <script defer src="navigation.js"></script>
+  <script defer src="../vendor/p5-2.3.4.min.js"></script>
+  <script defer src="../p5.merz.min.js?v=0.5.0"></script>
+  <script defer src="strips.js"></script>
+</head>
+<body>
+<main>
+<section id="studio" aria-label="Drawing">
+  <div id="frame"><div id="cut" hidden></div></div>
+</section>
+<aside>
+<header>
+<h1>Print a strip</h1>
+<p>Drag a strip across the drawing and let go. Take a second strip out of the first if you like.</p>
+</header>
+<div class="tools">
+<input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp">
+<button class="primary" id="open">Open your own image…</button>
+<p id="message" role="status"></p>
+<div id="controls">
+  <label for="size">Strip width <output id="measure" for="size">48%</output></label>
+  <input id="size" type="range" min="10" max="100" step="1" value="48">
+  <label><input id="flip" type="checkbox">Turn the strip over</label>
+</div>
+<div class="row"><button id="undo" disabled>Undo</button><button id="reset" disabled>Start again</button></div>
+<button id="save">Save PNG</button>
+<button id="view" disabled>See the code for your strips</button>
+<dialog id="code">
+<h2>Your strips in another drawing</h2>
+<p><a href="system.html#editor">Load p5.merz</a> and paste this function into your sketch. Call <code>printStrips();</code> after you draw. Each cut takes the same part of your canvas, whatever you drew there.</p>
+<pre id="snippet" tabindex="0"></pre>
+<div class="row"><button id="clipboard">Copy function</button><button id="close">Close</button></div>
+</dialog>
+<p class="more">Try a similar cut in <a href="recipes.html#drawing">a small p5 sketch</a>.</p>
+</div>
+</aside>
+</main>
+</body>
+</html>

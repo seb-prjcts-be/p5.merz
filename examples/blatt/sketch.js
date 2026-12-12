@@ -4,7 +4,9 @@ let blatt;
 let jahr = 6;
 
 async function setup() {
-  createCanvas(600, 760).parent('drawing');
+  const canvas = createCanvas(600, 760);
+  const holder = document.getElementById('drawing');
+  if (holder) canvas.parent(holder);
   noLoop();
   const farbe = Merz.farbe;
   const found = await Merz.fundsachen('003');

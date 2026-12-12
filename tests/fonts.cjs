@@ -12,18 +12,23 @@ const vm = require('node:vm');
         constructor(name, source, options) {
           names.add(name); sources.add(source); descriptors.push(options);
         }
-        async load() { loads++; if (loads === 1) throw new Error('network unavailable'); return this; }
+        async load() { loads++; if (loads === 1 || loads === 8) throw new Error('network unavailable'); return this; }
       },
       p5: { registerAddon(addon) { hooks = {}; addon({}, {}, hooks); } }
     };
     vm.runInNewContext(fs.readFileSync(file, 'utf8'), context);
-    await assert.rejects(hooks.presetup(), /network unavailable/);
+    const warnings = [];
+    context.console = { warn(message) { warnings.push(message); } };
+    await hooks.presetup();
+    assert.match(warnings[0], /assets\/fonts/);
+    assert.equal(added, 0);
+    await assert.rejects(context.Merz.ready(), /network unavailable/);
     const first = context.Merz.ready();
     assert.equal(first, context.Merz.ready(), 'share pending font load');
     await first;
     await hooks.presetup();
-    // Seven faces per attempt: six grotesk widths and one antiqua. The failed attempt is retried once.
-    assert.equal(loads, 14, 'retry failure; reuse successful load');
+    // Seven faces per attempt: six grotesk widths and one antiqua. The hook and the first explicit attempt fail.
+    assert.equal(loads, 21, 'retry failure; reuse successful load');
     assert.equal(added, 7);
     assert.deepEqual([...names].sort(), ['Merz Antiqua', 'Merz Grotesk 100', 'Merz Grotesk 112', 'Merz Grotesk 125', 'Merz Grotesk 62', 'Merz Grotesk 75', 'Merz Grotesk 87']);
     assert.deepEqual([...sources].sort(), ['url("https://example.test/library/assets/fonts/archivo/Archivo-Variable.ttf")', 'url("https://example.test/library/assets/fonts/bodoni-moda/BodoniModa-Variable.ttf")']);

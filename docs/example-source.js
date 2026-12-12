@@ -7,7 +7,9 @@
       code.textContent = await response.text();
       code.dispatchEvent(new Event('merz:source-loaded', { bubbles: true }));
       const pre = code.closest('pre');
-      if (pre && navigator.clipboard) {
+      if (pre && window.MerzEditor) {
+        MerzEditor.copyButtons(pre, code.textContent);
+      } else if (pre && navigator.clipboard) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'copy-source';

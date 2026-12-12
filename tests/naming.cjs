@@ -4,7 +4,7 @@ const vm = require('node:vm');
 for (const file of ['p5.merz.js','p5.merz.min.js']) {
   const ctx={};vm.runInNewContext(fs.readFileSync(file,'utf8'),ctx);
   assert.deepEqual(Object.keys(ctx).sort(), ['Merz', 'MerzComposition']);
-  assert.equal(ctx.Merz.version, '0.4.0');
+  assert.equal(ctx.Merz.version, '0.5.0');
   assert.equal(typeof ctx.Merz.archiv, 'function');
   assert.equal(typeof ctx.Merz.archiv.list, 'function');
   assert.equal(typeof ctx.Merz.pluk, 'function');

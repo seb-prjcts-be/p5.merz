@@ -1,6 +1,8 @@
 // Letter parts set free from the alphabet: bowls, stems, legs and forks in a p5 loop.
 function setup() {
-  createCanvas(600, 760).parent('drawing');
+  const canvas = createCanvas(600, 760);
+  const holder = document.getElementById('drawing');
+  if (holder) canvas.parent(holder);
   noLoop();
   const farbe = Merz.farbe;
   background(farbe.grau);

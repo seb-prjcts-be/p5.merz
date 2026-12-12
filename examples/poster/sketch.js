@@ -2,7 +2,9 @@
 let poster;
 
 function setup() {
-  createCanvas(700, 900).parent('poster');
+  const canvas = createCanvas(700, 900);
+  const holder = document.getElementById('poster');
+  if (holder) canvas.parent(holder);
   noLoop();
   const farbe = Merz.farbe;
   poster = Merz.create({ width: 700, height: 900 });
@@ -14,7 +16,7 @@ function setup() {
   poster.text('APRIL / JULI 1924', 60, 715, { size: 26, spacing: 5 });
   poster.text('NATUR VON LAT. NASCI', 60, 780, { size: 22, spacing: 5 });
   describe('A poster with the cover facts of Merz 8/9: the title and issue numbers, NASCI in red beside a blue plane, then volume, months and year in geometric letters.');
-  document.getElementById('save-poster').addEventListener('click', () => poster.downloadSVG('p5.merz-poster.svg'));
+  document.getElementById('save-poster')?.addEventListener('click', () => poster.downloadSVG('p5.merz-poster.svg'));
 }
 
 function draw() {

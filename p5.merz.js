@@ -1,4 +1,4 @@
-/* p5.merz 0.4.0 - Sebastien Vanblaere. MIT license.
+/* p5.merz 0.5.0 - Sebastien Vanblaere. MIT license.
  * Geometric letters, named parts, cuts, stamps, colour planes, and a sheet or column that grows over time, for p5.js.
  */
 (function (root) {
@@ -34,7 +34,13 @@
   }
   if (root.p5?.registerAddon && libraryURL) {
     root.p5.registerAddon((_p5, _prototype, hooks) => {
-      hooks.presetup = () => ready();
+      hooks.presetup = async () => {
+        try {
+          await ready();
+        } catch (error) {
+          console.warn('p5.merz could not load its typefaces. For Archivo and Bodoni Moda, keep assets/fonts/ beside the library.', error);
+        }
+      };
     });
   }
   // BEGIN FUNDSACHEN CATALOGUE
@@ -804,12 +810,56 @@
   }
   // Name the accepted options in the error; rotation is the mistake p5 habits make most.
   const unknownOption=(type,key)=>'Unknown option: '+key+'. '+(['rotation','rotate'].includes(key)?'Use angle, in degrees.':'A '+type+' accepts '+keys[type].filter(k=>!['x','y','text','x2','y2'].includes(k)).join(', ')+'.');
-  const keys={text:['text','x','y','size','weight','proportion','spacing','leading','color','angle','scale','mirror'],line:['x','y','x2','y2','strokeWeight','color','angle','scale','mirror'],plane:['x','y','width','height','color','angle','scale','mirror']};
+  const keys={text:['text','x','y','size','weight','proportion','spacing','leading','color','angle','scale','mirror'],line:['x','y','x2','y2','strokeWeight','color','angle','scale','mirror'],plane:['x','y','width','height','color','angle','scale','mirror'],
+    fragment:['x','y','color','angle','scale','mirror']};
   // The span an element covers along its own x axis; mirror turns it over within that span.
-  const span=item=>item.type==='plane'?[0,item.width]:item.type==='line'?[Math.min(0,item.x2),Math.max(0,item.x2)]:[0,satz(item.text,item).width];
+  function span(item) {
+    if (item.type === 'fragment') return item.span;
+    if (item.type === 'plane') return [0, item.width];
+    if (item.type === 'line') return [Math.min(0,item.x2),Math.max(0,item.x2)];
+    return [0,satz(item.text,item).width];
+  }
+  function vectorFragment(source) {
+    const cut = fragmentData.get(source);
+    const paths = cut ? cut.material.paths : Array.isArray(source)
+      ? source.flatMap(part => part?.paths) : source?.paths;
+    if (!validPaths(paths)) throw new TypeError('work.fragment needs geometric letters, letter parts or a cut from them. Use saveCanvas for images.');
+    if (!cut) {
+      const { left, width } = pathBounds(paths);
+      return { paths: copy(paths), span: [left, left + width] };
+    }
+    // Both the clip and the strokes use the top left of the cut as their origin.
+    const local = ([x,y]) => [x - source.x, y - source.y];
+    return {
+      paths: paths.map(path => ({ width: path.width, points: path.points.map(local) })),
+      outline: cut.edge.map(local),
+      span: [0, source.width]
+    };
+  }
+  function drawPaths(p, item) {
+    if (item.outline) {
+      const ctx = p.drawingContext;
+      ctx.beginPath();
+      for (const [x,y] of item.outline) ctx.lineTo(x,y);
+      ctx.closePath();
+      ctx.clip();
+      ctx.beginPath();
+    }
+    const paths = item.paths || satz(item.text, item).paths;
+    for (const line of paths) {
+      p.strokeWeight(line.width);
+      p.beginShape();
+      for (const point of line.points) p.vertex(...point);
+      p.endShape();
+    }
+  }
   class MerzComposition {
     constructor({width=600,height=600,background=palette.paper}={}){this.width=number(width,'width',1);this.height=number(height,'height',1);this.background=background===null?null:colour(background);this._items=[];this._next=1;}
-    _add(type,properties){for(const key of Object.keys(properties))if(!keys[type].includes(key))throw new RangeError(unknownOption(type,key));const item=validate({type,x:0,y:0,angle:0,scale:1,color:palette.ink,mirror:false,...properties});item.id='element-'+this._next++;this._items.push(item);return item.id;}
+    _add(type,properties,geometry){for(const key of Object.keys(properties))if(!keys[type].includes(key))throw new RangeError(unknownOption(type,key));const item=validate({type,x:0,y:0,angle:0,scale:1,color:palette.ink,mirror:false,...properties,...geometry});item.id='element-'+this._next++;this._items.push(item);return item.id;}
+    fragment(source, x, y, options = {}) {
+      checkOptions('work.fragment', options, ['color','angle','scale','mirror']);
+      return this._add('fragment', {x,y,...options}, vectorFragment(source));
+    }
     text(value,x,y,options={}){const content=text(value);return this._add('text',{text:content,x,y,size:100,weight:.8,proportion:1,spacing:12,...options});}
     letter(value,x,y,options={}){const content=text(value);if(content.length!==1||content===' '||content==='\n')throw new RangeError('letter() needs one supported character');return this.text(content,x,y,options);}
     line(x1,y1,x2,y2,options={}){return this._add('line',{x:x1,y:y1,x2:x2-x1,y2:y2-y1,strokeWeight:4,...options});}
@@ -833,7 +883,14 @@
           const a=item.angle*Math.PI/180;p.applyMatrix(Math.cos(a)*item.scale,Math.sin(a)*item.scale,-Math.sin(a)*item.scale,Math.cos(a)*item.scale,item.x,item.y);
           if(item.mirror){const [left,right]=span(item);p.applyMatrix(-1,0,0,1,left+right,0);}
           if(item.type==='plane'){p.noStroke();p.fill(item.color);p.rect(0,0,item.width,item.height);}
-          else {p.noFill();p.stroke(item.color);if(item.type==='line'){p.strokeWeight(item.strokeWeight);p.line(0,0,item.x2,item.y2);}else for(const line of satz(item.text,item).paths){p.strokeWeight(line.width);p.beginShape();line.points.forEach(v=>p.vertex(...v));p.endShape();}}
+          else {
+            p.noFill();
+            p.stroke(item.color);
+            if (item.type === 'line') {
+              p.strokeWeight(item.strokeWeight);
+              p.line(0,0,item.x2,item.y2);
+            } else drawPaths(p,item);
+          }
         }finally{p.pop();}}
       }finally{p.pop();}return this;
     }
@@ -845,7 +902,12 @@
       const shape=item=>{
         if(item.type==='plane')return `<rect width="${item.width}" height="${item.height}" fill="${item.color}"/>`;
         if(item.type==='line')return `<path d="M0 0 L${item.x2} ${item.y2}" fill="none" stroke="${item.color}" stroke-width="${item.strokeWeight}" stroke-linecap="square"/>`;
-        return satz(item.text,item).paths.map(line=>`<path d="${line.points.map((v,i)=>(i?'L':'M')+v.join(' ')).join(' ')}" fill="none" stroke="${item.color}" stroke-width="${line.width}" stroke-linecap="square" stroke-linejoin="miter"/>`).join('');
+        const paths = item.paths || satz(item.text,item).paths;
+        const strokes = paths.map(line=>`<path d="${line.points.map((v,i)=>(i?'L':'M')+v.join(' ')).join(' ')}" fill="none" stroke="${item.color}" stroke-width="${line.width}" stroke-linecap="square" stroke-linejoin="miter"/>`).join('');
+        if (!item.outline) return strokes;
+        const id = prefix + item.id + '-cut';
+        const points = item.outline.map(point => point.join(',')).join(' ');
+        return `<defs><clipPath id="${id}"><polygon points="${points}"/></clipPath></defs><g clip-path="url(#${id})">${strokes}</g>`;
       };
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${this.width}" height="${this.height}" viewBox="0 0 ${this.width} ${this.height}"><title>${escape(title)}</title><defs><clipPath id="${prefix}page"><rect width="${this.width}" height="${this.height}"/></clipPath></defs><g clip-path="url(#${prefix}page)">`+(this.background===null?'':`<rect width="${this.width}" height="${this.height}" fill="${this.background}"/>`)+this._items.map(item=>`<g id="${prefix}${item.id}" transform="translate(${item.x} ${item.y}) rotate(${item.angle}) scale(${item.scale})${item.mirror?` translate(${span(item).reduce((l,r)=>l+r)} 0) scale(-1 1)`:''}">${shape(item)}</g>`).join('')+'</g></svg>';
     }
@@ -1874,7 +1936,7 @@
       return stempel(piece, placement, p);
     };
   }
-  root.Merz=Object.freeze({version:'0.4.0',palette,farbe:settings(),ready,settings,archiv,pluk,
+  root.Merz=Object.freeze({version:'0.5.0',palette,farbe:settings(),ready,settings,archiv,pluk,
     satz:drawingCall('satz',satz),bauteile:drawingCall('bauteile',bauteile),bauteil:drawingCall('bauteil',bauteil),
     ausschnitt,rundschnitt:drawingCall('rundschnitt',rundschnitt),splitter,schnitt,riss:drawingCall('riss',riss),
     andruck:drawingCall('andruck',andruck),stempel,fundsachen,characters:Object.keys(glyphs).join(''),create:options=>new MerzComposition(options),

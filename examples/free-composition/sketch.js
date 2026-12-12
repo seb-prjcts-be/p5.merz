@@ -3,7 +3,9 @@
 let work, natur, turned = true;
 
 function setup() {
-  createCanvas(700, 700).parent('example');
+  const canvas = createCanvas(700, 700);
+  const holder = document.getElementById('example');
+  if (holder) canvas.parent(holder);
   noLoop();
   const farbe = Merz.farbe;
   work = Merz.create({ width: 700, height: 700 });
@@ -13,7 +15,7 @@ function setup() {
   // Composition angles are in degrees; -90 turns the word to read upward. Keep the id to edit it later.
   natur = work.text('NATUR', 520, 620, { size: 42, spacing: 10, angle: -90 });
   describe('NASCI in geometric letters with a blue plane, a red horizontal line and the vertical word NATUR.');
-  document.getElementById('save-example').addEventListener('click', () => work.downloadSVG());
+  document.getElementById('save-example')?.addEventListener('click', () => work.downloadSVG());
 }
 
 function draw() {

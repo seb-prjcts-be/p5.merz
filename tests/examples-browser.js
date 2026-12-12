@@ -2,6 +2,19 @@
 (async () => {
   const report = document.getElementById('result');
   const pages = ['bauteile', 'blatt', 'characters', 'free-composition', 'fundsachen', 'pluk', 'poster', 'riss', 'saeule'];
+  const editor = new URLSearchParams(location.search).has('editor');
+  const recipes = ['word', 'bowl', 'twice', 'drawing', 'breath', 'poster', 'found'];
+  if (editor) pages.push(...recipes.map(name => 'recipes/' + name));
+  async function editorPage(name) {
+    const url = name.startsWith('recipes/') ? '../docs/' + name + '.js' : '../examples/' + name + '/sketch.js';
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Missing sketch ' + url);
+    // Load the working copy from the test server, including its typefaces and scans.
+    const source = MerzEditor.standalone(await response.text())
+      .replaceAll('https://seb-prjcts-be.github.io/p5.merz/', new URL('../', location.href).href);
+    return `<!doctype html><meta charset="utf-8"><script src="../vendor/p5-2.3.4.min.js"></script>
+      <main></main><script>${source}</script>`;
+  }
   const lines = [];
   let failed = 0;
   for (const name of pages) {
@@ -9,6 +22,7 @@
     frame.title = name;
     frame.style.cssText = 'width:600px;height:400px;border:1px solid #d2d2c9';
     const problems = [], logged = [];
+    const html = editor ? await editorPage(name) : null;
     const outcome = await new Promise(resolve => {
       const started = performance.now();
       frame.onload = () => {
@@ -20,7 +34,8 @@
         win.console.error = (...parts) => { logged.push(parts.map(String).join(' ').slice(0, 300)); original(...parts); };
       };
       frame.onerror = () => resolve('could not load');
-      frame.src = new URL('../examples/' + name + '/index.html?preview=1&v=' + Date.now(), location.href).href;
+      if (editor) frame.srcdoc = html;
+      else frame.src = new URL('../examples/' + name + '/index.html?preview=1&v=' + Date.now(), location.href).href;
       document.getElementById('host').append(frame);
       const measure = data => {
         let dark = 0;
@@ -42,6 +57,7 @@
         try {
           // The sketch canvas, not a helper canvas that p5 may add for fonts or graphics.
           const sketch = frame.contentWindow.p5 && frame.contentWindow.p5.instance;
+          if (editor && !sketch?._setupDone) return finish(false);
           const canvas = (sketch && sketch._renderer && sketch._renderer.canvas) || frame.contentDocument.querySelector('#drawing canvas, #example canvas, canvas');
           if (!canvas) return finish(false);
           const flat = canvas.getContext('2d');
@@ -75,4 +91,6 @@
     lines.push((outcome === 'ok' ? 'PASS ' : 'FAIL ') + name + (outcome === 'ok' ? '' : ': ' + outcome));
   }
   report.textContent = (failed ? 'FAIL: ' + failed + ' of ' + pages.length + ' example pages. ' : 'PASS: all ' + pages.length + ' example pages draw without errors. ') + String.fromCharCode(10) + lines.join(String.fromCharCode(10));
-})();
+})().catch(error => {
+  document.getElementById('result').textContent = 'FAIL: ' + error.message;
+});

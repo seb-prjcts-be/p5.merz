@@ -1,12 +1,15 @@
-// A local photograph first. Click the print to try a live Commons search.
+// Sarah Bernhardt by Félix Nadar, about 1864. Click the print to try a live Commons search.
 let portrait;
 let fetching = false;
 
 async function setup() {
-  createCanvas(600, 760).parent('drawing');
+  const canvas = createCanvas(600, 760);
+  const holder = document.getElementById('drawing');
+  if (holder) canvas.parent(holder);
   pixelDensity(1);
   noLoop();
-  portrait = await loadImage('nadar.jpg');
+  const photo = holder ? 'nadar.jpg' : 'https://seb-prjcts-be.github.io/p5.merz/examples/pluk/nadar.jpg';
+  portrait = await loadImage(photo);
 }
 
 function draw() {
@@ -31,7 +34,8 @@ function draw() {
 async function mousePressed() {
   if (fetching || mouseX < 0 || mouseY < 0 || mouseX > width || mouseY > height) return;
   fetching = true;
-  const info = document.getElementById('credit');
+  const info = document.getElementById('credit') || document.body.appendChild(document.createElement('p'));
+  info.id = 'credit';
   info.textContent = 'Searching Wikimedia Commons…';
   try {
     portrait = await Merz.archiv('Nadar Sarah Bernhardt');

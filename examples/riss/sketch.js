@@ -1,6 +1,8 @@
 // The geometric alphabet cut, torn and repeated directly on the p5 canvas.
 function setup() {
-  createCanvas(600, 760).parent('drawing');
+  const canvas = createCanvas(600, 760);
+  const holder = document.getElementById('drawing');
+  if (holder) canvas.parent(holder);
   noLoop();
   const farbe = Merz.farbe;
   background(farbe.grau);

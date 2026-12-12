@@ -1,6 +1,6 @@
 # p5.merz
 
-[Enter](https://seb-prjcts-be.github.io/p5.merz/) · [Openings](https://seb-prjcts-be.github.io/p5.merz/docs/openings.html) · [Collage](https://seb-prjcts-be.github.io/p5.merz/docs/collage/) · [Manifested](https://seb-prjcts-be.github.io/p5.merz/docs/manifested/) · [System](https://seb-prjcts-be.github.io/p5.merz/docs/system.html) · [Vision](https://seb-prjcts-be.github.io/p5.merz/docs/vision.html)
+[Enter](https://seb-prjcts-be.github.io/p5.merz/) · [Small sketches](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html) · [Openings](https://seb-prjcts-be.github.io/p5.merz/docs/openings.html) · [Collage](https://seb-prjcts-be.github.io/p5.merz/docs/collage/) · [Manifested](https://seb-prjcts-be.github.io/p5.merz/docs/manifested/) · [System](https://seb-prjcts-be.github.io/p5.merz/docs/system.html) · [Vision](https://seb-prjcts-be.github.io/p5.merz/docs/vision.html)
 
 `p5.merz` gives you graphic building blocks for your own p5.js sketches: a geometric alphabet drawn from paths, named letter parts you can pull apart in a loop, rectangular and oval cuts, inward-torn edges, text stamps from a small printer's case, subtle paper and ink variation, and 28 found pieces cut from scans of Kurt Schwitters' magazine *Merz* (1923–1932). The library handles the repeated mechanics; you draw, combine and place everything in ordinary p5 code. Take an R apart and keep only its bowl, tear a word into four strips, or put the M from the cover of *Merz* 8/9 (1924) next to an M of your own.
 
@@ -8,7 +8,15 @@ The German function names (`satz`, `bauteile`, `schnitt`, `riss`, `andruck`, `st
 
 ## Install
 
-Load p5.js, then the library, then your sketch. Keep `assets/fonts/` next to the library file; it holds the two bundled fonts. `assets/fundsachen/` holds the found pieces, for sketches that use them.
+In [Small sketches](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html), choose **Copy and open p5 Web Editor**. Replace the contents of `sketch.js` with the copy and press Play. Move the mouse across the word DRUK. The red strips move along with it.
+
+If you have a p5.js 2.x sketch open already, put this line in `index.html` after p5.js and before `sketch.js`. **Copy sketch** then gives you the drawing on its own.
+
+```html
+<script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js?v=0.5.0"></script>
+```
+
+For a local copy, load p5.js, then the library, then your sketch. Keep `assets/fonts/` next to the library file; it holds the two bundled fonts. `assets/fundsachen/` holds the found pieces, for sketches that use them.
 
 ```html
 <script src="vendor/p5-2.3.4.min.js"></script>
@@ -16,7 +24,7 @@ Load p5.js, then the library, then your sketch. Keep `assets/fonts/` next to the
 <script src="sketch.js"></script>
 ```
 
-The examples pin p5.js 2.3.4, so a sketch that works today works next year. The library uses the p5.js 2.x setup hook to load its fonts before `setup()`; see [Instance mode and modules](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#instance-mode) for a late or module load. `p5.merz.min.js` is the built copy of `p5.merz.js`.
+The examples use p5.js 2.3.4. The hosted copy of p5.merz follows the site. Keep a local copy if you want to return to the same version. If the two fonts are missing, you can still draw. Text stamps fall back to a browser font. See [Instance mode and modules](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#instance-mode) for a late or module load. `p5.merz.min.js` is the built copy of `p5.merz.js`.
 
 ## Quick start
 
@@ -49,6 +57,18 @@ Change the word, the number of strips or a seed and run again.
 
 `Merz.satz('MERZ', { size: 100 })` returns the geometric alphabet as paths: our own drawings for 26 letters, numerals and punctuation. `Merz.bauteile('R')` returns a letter's named parts, and `Merz.bauteil('R', 'bowl')` picks one of them. Pass `x` and `y` to draw directly, pass them to `stempel()`, or draw the points yourself with `vertex()`. [Geometry](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#geometry) and [Bauteile](https://seb-prjcts-be.github.io/p5.merz/docs/bauteile.html).
 
+## Cut your own drawing
+
+Once you have drawn something on the canvas, `get()` gives you a copy. Take a strip out of it and turn it over.
+
+```js
+let strip = Merz.pluk(get(), 75, 120, 310, 64);
+strip.riss(0.9, 17);
+strip.stempel(100, 292, { mirror: true });
+```
+
+[Cut your drawing](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html#drawing) shows the whole sketch. In [Print a strip](https://seb-prjcts-be.github.io/p5.merz/docs/strips.html) you can drag strips across your own image and copy the function that makes those same cuts in another drawing.
+
 ## Cut and tear
 
 `Merz.ausschnitt(source, x, y, width, height)` cuts a rectangle, `rundschnitt()` an oval, `schnitt()` your own convex outline, and `splitter()` a grid of pieces. `Merz.riss(piece, { amount, seed })` tears the edge inward. Sources can be images, graphics, geometry, letter parts or other fragments. `piece.bau()` returns a raster `p5.Image`. [Fragments](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#fragments).
@@ -65,7 +85,9 @@ Change the word, the number of strips or a seed and run again.
 
 Open [Pluk](https://seb-prjcts-be.github.io/p5.merz/docs/collage/) to cut a photograph or newspaper by hand. Search Wikimedia Commons, load your own scan, or start with one of [nine editable prints](https://seb-prjcts-be.github.io/p5.merz/docs/manifested/). Print in two inks or halftone. Save the sheet as a PNG, take its layers into a p5.js sketch, or save the whole workspace as an offline HTML file.
 
-The [Pluk sketch](https://seb-prjcts-be.github.io/p5.merz/examples/pluk/) starts with a local portrait of Sarah Bernhardt. Click the print to try a live Wikimedia Commons search. In your own p5.js 2.x sketch you can use the same cuts with any image you loaded yourself.
+In Pluk, choose **Save** and then **p5.merz sketch** to keep the scans you used. Move a crop a few pixels in `sketch.js` and run the sketch again. **p5.js sketch** keeps the printed cuts instead. You can move them about with p5.js alone.
+
+The [Pluk sketch](https://seb-prjcts-be.github.io/p5.merz/examples/pluk/) starts with a portrait of Sarah Bernhardt by Félix Nadar. Click the print to try a live Wikimedia Commons search. In your own p5.js 2.x sketch you can use the same cuts with any image you loaded yourself.
 
 ```js
 async function setup() {
@@ -95,7 +117,7 @@ async function setup() {
 
 ## Composition and SVG
 
-`Merz.create()` keeps geometric letters, lines and planes as elements with ids, edits them later and exports editable SVG without font dependencies. Most sketches draw directly on the canvas and do not need a stored composition; it is there when you want clean vectors. [Composition](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#keep-a-composition).
+With `Merz.create()` you can keep a letter, a line or a plane and move it later by its id. `work.fragment(piece, x, y)` adds a letter part or a cut from geometric letters. `work.exportSVG()` keeps the paths and clips them along the cut, tears included. For a photograph use `saveCanvas()`. [Composition](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#keep-a-composition).
 
 ## Colours
 
@@ -103,12 +125,16 @@ async function setup() {
 
 ## Examples
 
+- [Small sketches](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html): seven sketches of at most twenty lines each, including a [piece of an R you can save as SVG](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html#bowl).
 - [Riss](https://seb-prjcts-be.github.io/p5.merz/examples/riss/): the geometric alphabet sliced into strips, torn and repeated.
 - [Bauteile](https://seb-prjcts-be.github.io/p5.merz/examples/bauteile/): named letter parts set free in a p5 loop with rotation, scale and open space.
 - [Fundsachen](https://seb-prjcts-be.github.io/p5.merz/examples/fundsachen/): five found pieces from the cover of *Merz* 8/9 beside a geometric M, torn, split and repeated.
 - [Free composition](https://seb-prjcts-be.github.io/p5.merz/examples/free-composition/): two words from the cover of *Merz* 8/9, a blue plane and a red rule with SVG export.
 - [Poster](https://seb-prjcts-be.github.io/p5.merz/examples/poster/): the cover facts of *Merz* 8/9 as a poster in geometric letters, numerals and punctuation, with SVG export.
 - [Characters](https://seb-prjcts-be.github.io/p5.merz/examples/characters/): all supported characters in the geometric alphabet side by side.
+- [Pluk](https://seb-prjcts-be.github.io/p5.merz/examples/pluk/): a portrait by Nadar and two impressions of the same pair of eyes.
+- [Blatt](https://seb-prjcts-be.github.io/p5.merz/examples/blatt/): six years on one sheet. Use the arrow keys to go back a year.
+- [Säule](https://seb-prjcts-be.github.io/p5.merz/examples/saeule/): turn the column to see which pieces still stick out of the plaster.
 
 Each page shows its code beside the drawing, with a button to copy the sketch. The [studies](https://seb-prjcts-be.github.io/p5.merz/docs/research.html) behind the library stay online.
 
@@ -128,9 +154,9 @@ npm run build:min
 npm test
 ```
 
-`npm test` checks geometry, stable ids, SVG, cutting, surface, stamps, fonts and the catalogue for source and min-build. [tests/run-browser.html](tests/run-browser.html) runs the browser test pages, including every example page. After editing `assets/fundsachen/catalogue.json`, run `npm run sync:fundsachen`.
+`npm test` checks geometry, stable ids, SVG, cutting, surface, stamps, fonts and the catalogue for source and min-build. [tests/run-browser.html](tests/run-browser.html) runs the browser test pages, including the nine example pages and the sixteen sketches copied into an empty p5 page. After editing `assets/fundsachen/catalogue.json`, run `npm run sync:fundsachen`.
 
-Version 0.4.0 is available on [GitHub Pages](https://seb-prjcts-be.github.io/p5.merz/).
+To run the examples locally, start `python3 -m http.server 3000` in the project folder and open `/docs/recipes.html` on that server.
 
 ## How this was made
 

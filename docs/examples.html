@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Examples - p5.merz</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="library.css?v=setzkasten-1" />
-    <script defer src="example-source.js"></script>
+    <link rel="stylesheet" href="library.css?v=0.5.0" />
+    <script defer src="editor.js"></script>
+    <script defer src="example-source.js?v=0.5.0"></script>
     <style>
       .example-list > section {
         margin: 40px 0 64px;
@@ -37,8 +38,9 @@
     <main class="wide example-list">
       <h1>Examples</h1>
       <p>
-        Each sketch runs here beside its code. Change a word, pull out a letter part,
-        slice a fragment or write a loop of your own.
+        Choose <strong>Copy and open p5 Web Editor</strong>, paste over <code>sketch.js</code> and press Play.
+        If you already have p5.merz in your sketch, <strong>Copy sketch</strong> gives you the drawing on its own.
+        There are also <a href="recipes.html">seven small sketches</a> to try.
       </p>
 
       <h2 id="direct-sketches">Direct sketches on the p5 canvas</h2>
@@ -46,7 +48,7 @@
         <h2>Säule</h2>
         <p>A column that grows for twelve years in WEBGL mode: geometric letters as beams, letter parts, extruded text from the printer's case and a found piece, covered in white plaster every third year. Drag to turn it; the sliders move the year and the cut. Change first: the seed of <code>Merz.bau()</code>, or how far <code>gips()</code> reaches up.</p>
         <div class="demo-layout">
-          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/saeule/sketch.js?v=bau-2">Loading source...</code></pre></div>
+          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/saeule/sketch.js?v=0.5.0">Loading source...</code></pre></div>
           <div class="demo-right"><iframe title="Säule" src="../examples/saeule/index.html?preview=1" style="aspect-ratio:600/880" loading="lazy"></iframe></div>
         </div>
         <p><a href="../examples/saeule/">Open the sketch</a></p>
@@ -55,7 +57,7 @@
         <h2>Blatt</h2>
         <p>A sheet that grows for six years: a geometric word, a year from the printer's case and a letter part each year, a found piece twice, and every second year two planes that cover part of what came before. The arrow keys move through the years. Change first: the seed of <code>Merz.blatt()</code>, or <code>deckend</code> in <code>ueberbauen()</code>.</p>
         <div class="demo-layout">
-          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/blatt/sketch.js?v=bau-1">Loading source...</code></pre></div>
+          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/blatt/sketch.js?v=0.5.0">Loading source...</code></pre></div>
           <div class="demo-right"><iframe title="Blatt" src="../examples/blatt/index.html?preview=1" style="aspect-ratio:600/760" loading="lazy"></iframe></div>
         </div>
         <p><a href="../examples/blatt/">Open the sketch</a></p>
@@ -64,7 +66,7 @@
         <h2>Riss</h2>
         <p>The geometric alphabet cut, torn and repeated: four strips of a word, an oval piece of an R, a torn K and a row of forks. Change first: the amount or the seed of <code>Merz.riss()</code>.</p>
         <div class="demo-layout">
-          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/riss/sketch.js?v=modern-1">Loading source...</code></pre></div>
+          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/riss/sketch.js?v=0.5.0">Loading source...</code></pre></div>
           <div class="demo-right"><iframe title="Riss" src="../examples/riss/index.html?preview=1" style="aspect-ratio:600/760" loading="lazy"></iframe></div>
         </div>
         <p><a href="../examples/riss/">Open the sketch</a></p>
@@ -74,7 +76,7 @@
         <h2>Bauteile</h2>
         <p>Named letter parts set free from the alphabet: five bowls of an R turning across a blue plane, the three parts of a K in colour and a stepped row of Y forks. Change first: the letter or part name in <code>Merz.bauteil()</code>.</p>
         <div class="demo-layout">
-          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/bauteile/sketch.js?v=modern-1">Loading source...</code></pre></div>
+          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/bauteile/sketch.js?v=0.5.0">Loading source...</code></pre></div>
           <div class="demo-right"><iframe title="Bauteile" src="../examples/bauteile/index.html?preview=1" style="aspect-ratio:600/760" loading="lazy"></iframe></div>
         </div>
         <p><a href="../examples/bauteile/">Open the sketch</a> &middot; <a href="bauteile.html">Browse all Bauteile</a></p>
@@ -83,7 +85,7 @@
         <h2>Pluk</h2>
         <p>Cut a portrait into a print and a strip. Change the two inks, or click the print to fetch a new photograph from Wikimedia Commons.</p>
         <div class="demo-layout">
-          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/pluk/sketch.js">Loading source…</code></pre></div>
+          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/pluk/sketch.js?v=0.5.0">Loading source…</code></pre></div>
           <div class="demo-right"><iframe title="Pluk" src="../examples/pluk/index.html?preview=1" style="aspect-ratio:600/760" loading="lazy"></iframe></div>
         </div>
         <p><a href="../examples/pluk/">Open the sketch and its credits</a> &middot; <a href="guide.html#archiv">Archive guide</a></p>
@@ -92,7 +94,7 @@
         <h2>Fundsachen</h2>
         <p>Five pieces from the cover of <em>Merz</em> 8/9 (1924), loaded by catalogue number: the found M beside a geometric M of the same height, the blue rule torn and repeated, the 8 split in two, the 9 and the year. Change first: a number in the list, or the amount of <code>Merz.riss()</code>.</p>
         <div class="demo-layout">
-          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/fundsachen/sketch.js?v=modern-1">Loading source...</code></pre></div>
+          <div class="demo-code"><pre><code class="language-javascript" data-source="../examples/fundsachen/sketch.js?v=0.5.0">Loading source...</code></pre></div>
           <div class="demo-right"><iframe title="Fundsachen" src="../examples/fundsachen/index.html?preview=1" style="aspect-ratio:600/760" loading="lazy"></iframe></div>
         </div>
         <p><a href="../examples/fundsachen/">Open the sketch</a> &middot; <a href="fundsachen.html">Browse the catalogue</a></p>
@@ -105,7 +107,7 @@
         <p>A blue plane, a red line, a large word and a turned word in open balance, both words from the cover of <em>Merz</em> 8/9. Click the canvas to move NATUR by its id. Change first: a word, or the angle in <code>work.update()</code>.</p>
         <div class="demo-layout">
           <div class="demo-code">
-            <pre><code class="language-javascript" data-source="../examples/free-composition/sketch.js?v=modern-2">Loading source...</code></pre>
+            <pre><code class="language-javascript" data-source="../examples/free-composition/sketch.js?v=0.5.0">Loading source...</code></pre>
           </div>
           <div class="demo-right">
             <iframe
@@ -117,7 +119,7 @@
           </div>
         </div>
         <p>
-          <a href="../examples/free-composition/sketch.js?v=modern-2">Source sketch</a> &middot;
+          <a href="../examples/free-composition/sketch.js?v=0.5.0">Source sketch</a> &middot;
           <a href="../examples/free-composition/index.html">Open the sketch</a>
         </p>
       </section>
@@ -127,7 +129,7 @@
         <p>The cover facts of <em>Merz</em> 8/9: title, issue numbers, months and year in the same geometric character set.</p>
         <div class="demo-layout">
           <div class="demo-code">
-            <pre><code class="language-javascript" data-source="../examples/poster/sketch.js?v=modern-1">Loading source...</code></pre>
+            <pre><code class="language-javascript" data-source="../examples/poster/sketch.js?v=0.5.0">Loading source...</code></pre>
           </div>
           <div class="demo-right">
             <iframe
@@ -139,7 +141,7 @@
           </div>
         </div>
         <p>
-          <a href="../examples/poster/sketch.js?v=modern-1">Source sketch</a> &middot;
+          <a href="../examples/poster/sketch.js?v=0.5.0">Source sketch</a> &middot;
           <a href="../examples/poster/index.html">Open the sketch</a>
         </p>
       </section>
@@ -151,7 +153,7 @@
         </p>
         <div class="demo-layout">
           <div class="demo-code">
-            <pre><code class="language-javascript" data-source="../examples/characters/sketch.js?v=paper-1">Loading source...</code></pre>
+            <pre><code class="language-javascript" data-source="../examples/characters/sketch.js?v=0.5.0">Loading source...</code></pre>
           </div>
           <div class="demo-right">
             <iframe
@@ -163,7 +165,7 @@
           </div>
         </div>
         <p>
-          <a href="../examples/characters/sketch.js?v=paper-1">Source sketch</a> &middot;
+          <a href="../examples/characters/sketch.js?v=0.5.0">Source sketch</a> &middot;
           <a href="../examples/characters/index.html">Open the sketch</a>
         </p>
       </section>
