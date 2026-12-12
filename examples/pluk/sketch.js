@@ -14,9 +14,9 @@ async function setup() {
 
 function draw() {
   if (!portrait) return;
-  background('#f2ebd6');
+  background('#f0efe9');
   noStroke();
-  fill('#d63b23');
+  fill('#bb4138');
   circle(410, 188, 338);
 
   const w = portrait.width, h = portrait.height;
