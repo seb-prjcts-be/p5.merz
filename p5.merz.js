@@ -1,4 +1,4 @@
-/* p5.merz 0.3.0 - Sebastien Vanblaere. MIT license.
+/* p5.merz 0.4.0 - Sebastien Vanblaere. MIT license.
  * Geometric letters, named parts, cuts, stamps, colour planes, and a sheet or column that grows over time, for p5.js.
  */
 (function (root) {
@@ -994,8 +994,156 @@
       width: source.width
     }] };
   }
+  // The catalogue is local. Only an explicit archiv call contacts Commons.
+  const commonsAPI = 'https://commons.wikimedia.org/w/api.php';
+  const archiveSources = new WeakSet();
+  const archiveHits = new WeakSet();
+  function creditText(value) {
+    // Commons metadata may contain links and duplicate, hidden translations.
+    return String(value ?? '').replace(/<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, '')
+      .replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  }
+  async function archiveList(term, options = {}) {
+    checkOptions('archiv.list', options, ['limit', 'signal']);
+    if (typeof term !== 'string' || !term.trim()) throw new TypeError('archiv needs a search term or a File: title');
+    const limit = options.limit ?? 10;
+    if (!Number.isInteger(limit) || limit < 1 || limit > 25) throw new RangeError('archiv limit must be an integer from 1 to 25');
+    const query = term.trim();
+    const exact = /^File:/i.test(query);
+    if (exact && query.includes('|')) throw new RangeError('Use one File: title at a time');
+    const params = new URLSearchParams({
+      action: 'query', format: 'json', origin: '*', prop: 'imageinfo',
+      iiprop: 'url|size|mime|extmetadata', iiurlwidth: '1920', iiurlheight: '1920',
+      iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl',
+      ...(exact ? { titles: query, redirects: '1' } : {
+        generator: 'search', gsrnamespace: '6', gsrlimit: String(limit), gsrsearch: query + ' filetype:bitmap'
+      })
+    });
+    const response = await root.fetch(commonsAPI + '?' + params, { credentials: 'omit', signal: options.signal });
+    if (!response.ok) throw new Error('Commons search failed (HTTP ' + response.status + ')');
+    const data = await response.json();
+    if (data.error) throw new Error('Commons: ' + (data.error.info || data.error.code));
+    const hits = [];
+    for (const page of Object.values(data.query?.pages || {}).sort((a, b) => a.index - b.index)) {
+      const info = page.imageinfo?.[0];
+      if (!info || !/^image\/(jpeg|png|webp|avif)$/i.test(info.mime)) continue;
+      const small = info.width * info.height <= 12000000 && info.size <= 12000000;
+      const url = small ? info.url : info.thumburl;
+      if (!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(url)) continue;
+      const meta = info.extmetadata || {};
+      const hit = Object.freeze({
+        title: page.title, page: info.descriptionurl, url, original: info.url,
+        artist: creditText(meta.Artist?.value), license: creditText(meta.LicenseShortName?.value),
+        licenseUrl: meta.LicenseUrl?.value || ''
+      });
+      archiveHits.add(hit);
+      hits.push(hit);
+    }
+    return hits;
+  }
+  async function archiv(term, options = {}, p = root) {
+    if (isContext(options)) { p = options; options = {}; }
+    checkOptions('archiv', options, ['index', 'signal']);
+    const index = options.index ?? 0;
+    if (!Number.isInteger(index) || index < 0 || index >= 25) throw new RangeError('archiv index must be an integer from 0 to 24');
+    if (typeof p?.loadImage !== 'function') throw new TypeError('archiv needs p5.js 2.x and loadImage');
+    const hits = archiveHits.has(term) ? [term] : await archiveList(term, { limit: Math.max(10, index + 1), signal: options.signal });
+    if (!hits.length) throw new Error('No supported Commons image found for ' + term);
+    const credit = hits[index];
+    if (!credit) throw new RangeError('No Commons result at index ' + index + ' (' + hits.length + ' available)');
+    const signal = options.signal;
+    signal?.throwIfAborted();
+    let image;
+    try {
+      const response = await root.fetch(credit.url, { credentials: 'omit', signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const blob = await response.blob();
+      if (blob.size > 42000000) throw new RangeError('Image exceeds 42 MB');
+      const link = URL.createObjectURL(blob);
+      try { image = await p.loadImage(link); }
+      finally { URL.revokeObjectURL(link); }
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new Error('Could not load ' + credit.title + ': ' + error.message, { cause: error });
+    }
+    signal?.throwIfAborted();
+    if (!isImage(image)) throw new TypeError('archiv needs a decoded p5.Image');
+    const result = Object.freeze({ image, width: image.width, height: image.height, credit });
+    archiveSources.add(result);
+    return result;
+  }
+  archiv.list = archiveList;
+  Object.freeze(archiv);
+
+  function duotoneTable(dark, light, contrast) {
+    const channels = hex => [1, 3, 5].map(i => parseInt(colour(hex).slice(i, i + 2), 16));
+    const a = channels(dark), b = channels(light);
+    const table = new Uint8ClampedArray(768);
+    for (let i = 0; i < 256; i++) {
+      const t = Math.max(0, Math.min(1, ((i - 128) * contrast + 128) / 255));
+      for (let c = 0; c < 3; c++) table[3 * i + c] = a[c] + (b[c] - a[c]) * t;
+    }
+    return table;
+  }
+  function tintPixels(pixels, table) {
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (!pixels[i + 3]) continue;
+      const offset = 3 * Math.round((54 * pixels[i] + 183 * pixels[i + 1] + 19 * pixels[i + 2]) / 256);
+      pixels[i] = table[offset]; pixels[i + 1] = table[offset + 1]; pixels[i + 2] = table[offset + 2];
+    }
+  }
+  // A handle edits its own recipe. Every fragment handed to a sheet stays immutable.
+  const plucked = new WeakSet();
+  // Only stamped images are shared. Public bau() still returns a fresh, editable image.
+  const impressions = new WeakMap();
+  function stampImage(piece, p, color) {
+    const cache = impressions.get(piece);
+    if (!cache) return piece.bau(p, { color });
+    if (!cache.has(p)) cache.set(p, piece.bau(p));
+    return cache.get(p);
+  }
+  function pluk(source, x, y, width, height, options = {}) {
+    checkOptions('pluk', options, ['shape']);
+    const fromArchive = archiveSources.has(source);
+    const image = fromArchive ? source.image : source;
+    if (!isImage(image)) throw new TypeError('pluk needs a source from archiv, a p5.Image or p5.Graphics');
+    const shape = options.shape ?? 'rect';
+    if (!['rect', 'oval'].includes(shape)) throw new RangeError('pluk shape must be rect or oval');
+    cutBounds(x, y, width, height);
+    if (x < 0 || y < 0 || x + width > image.width || y + height > image.height) {
+      throw new RangeError('pluk crop must fit the source (' + image.width + ' × ' + image.height + ')');
+    }
+    const original = (shape === 'oval' ? rundschnitt : ausschnitt)(image, x, y, width, height);
+    let fragment = original;
+    const handle = Object.freeze({
+      x, y, width: original.width, height: original.height, credit: fromArchive ? source.credit : null,
+      fragment() {
+        if (!impressions.has(fragment)) impressions.set(fragment, new WeakMap());
+        return fragment;
+      },
+      bau: (p = root) => fragment.bau(p),
+      duoton(dark, light, settings = {}) {
+        checkOptions('duoton', settings, ['contrast']);
+        const tones = duotoneTable(dark, light, number(settings.contrast ?? 1, 'contrast', 0));
+        const { material, clean, edge } = fragmentData.get(fragment);
+        fragment = makeFragment({ ...material, tones }, clean, edge);
+        return handle;
+      },
+      riss(amount = 0.3, seed = 1) {
+        fragment = riss(fragment, { amount, seed });
+        return handle;
+      },
+      stempel(...args) { return stempel(handle, ...args); }
+    });
+    plucked.add(handle);
+    return handle;
+  }
+  function snapshot(source) {
+    return plucked.has(source) ? source.fragment() : source;
+  }
   // Repeat supplied material at explicit positions, within the caller's p5 transform.
   function stempel(source, placements, p=root, options={}, context=root) {
+    source = Array.isArray(source) ? source.map(snapshot) : snapshot(source);
     if(typeof placements==='number'){
       if(isContext(options)&&context===root){context=options;options={};}
       if(!options||typeof options!=='object'||Array.isArray(options))throw new TypeError('stempel options must be an object');
@@ -1060,7 +1208,7 @@
       const material=fragmentSeries?source[index%source.length]:source;
       if(isFragment){
         if(!images.has(material))images.set(material,new Map());
-        if(!images.get(material).has(item.color))images.get(material).set(item.color,material.bau(p,{color:item.color}));
+        if(!images.get(material).has(item.color))images.get(material).set(item.color,stampImage(material,p,item.color));
       }
       p.push();try{
         const a=item.angle*Math.PI/180,c=Math.cos(a)*item.scale,s=Math.sin(a)*item.scale;
@@ -1242,13 +1390,14 @@
           const image=rasterImage(p,width,height,density);
           image.loadPixels();
           image.pixels.set(ctx.getImageData(0,0,pixelWidth,pixelHeight).data);
+          if (material.tones) tintPixels(image.pixels, material.tones);
           image.updatePixels();
           return image;
         }
       }
     };
     Object.freeze(result);
-    fragmentData.set(result,{material,clean});return result;
+    fragmentData.set(result,{material,clean,edge});return result;
   }
   function riss(piece, options = {}) {
     const data=fragmentData.get(piece);
@@ -1375,6 +1524,7 @@
   const materialKeys = ['size', 'weight', 'proportion', 'spacing', 'leading', 'font', 'stretch'];
   // Every material becomes the same kind of record, with its own width and height.
   function material(source, options, route) {
+    source = snapshot(source);
     if (typeof source === 'string') {
       if (options.font !== undefined) {
         const size = number(options.size ?? 32, 'size', .001), weight = number(options.weight ?? 800, 'weight', 100), stretch = number(options.stretch ?? 100, 'stretch', 62);
@@ -1724,7 +1874,7 @@
       return stempel(piece, placement, p);
     };
   }
-  root.Merz=Object.freeze({version:'0.3.0',palette,farbe:settings(),ready,settings,
+  root.Merz=Object.freeze({version:'0.4.0',palette,farbe:settings(),ready,settings,archiv,pluk,
     satz:drawingCall('satz',satz),bauteile:drawingCall('bauteile',bauteile),bauteil:drawingCall('bauteil',bauteil),
     ausschnitt,rundschnitt:drawingCall('rundschnitt',rundschnitt),splitter,schnitt,riss:drawingCall('riss',riss),
     andruck:drawingCall('andruck',andruck),stempel,fundsachen,characters:Object.keys(glyphs).join(''),create:options=>new MerzComposition(options),

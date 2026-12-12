@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Collage · Pluk | p5.merz</title>
+<meta name="description" content="Cut up photographs and newsprint, place fragments in two inks and export the layers to a p5.js sketch.">
+<link rel="icon" href="data:,">
+<link rel="canonical" href="https://seb-prjcts-be.github.io/p5.merz/docs/collage/" data-online>
+<link rel="stylesheet" href="../site.css?v=4" data-online>
+<script defer src="../navigation.js?v=4" data-online></script>
+<link rel="stylesheet" id="desk-css" href="pluk.css">
+</head>
+<body>
+<div id="pluk">
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5.5 5.5"/></symbol>
+ <symbol id="open" viewBox="0 0 24 24"><path d="M3 19V6h6l2 3h10v10zM3 11h18"/></symbol>
+ <symbol id="out" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+ <symbol id="undo-mark" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h12a5.5 5.5 0 0 1 0 11H9"/></symbol>
+ <symbol id="add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+ <symbol id="forward" viewBox="0 0 24 24"><path d="M10 15H3V3h12v7M9 10h12v11H9Z" /><path d="m12 16 3-3 3 3m-3-3v5"/></symbol>
+ <symbol id="del" viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+ <symbol id="link" viewBox="0 0 24 24"><path d="M6 18 19 5M7 5h12v12"/></symbol>
+ <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></symbol>
+</svg>
+<header>
+ <div class="brand"><h1>Pluk<i>.</i></h1><small id="edition">Collage</small></div>
+ <div class="tools">
+  <button id="browse"><svg><use href="#search"/></svg>Search archive</button>
+  <button id="import"><svg><use href="#open"/></svg>Local file</button>
+  <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+  <button id="save" class="black"><svg><use href="#out"/></svg>Save</button>
+ </div>
+</header>
+<main>
+ <section id="source-panel">
+  <div class="heading">
+    <h2><i>01</i> Source</h2>
+    <div class="group"><button id="zoomout" aria-label="Zoom out"><svg><use href="#minus"/></svg></button><button id="fit" title="Fit the scan">100%</button><button id="zoomin" aria-label="Zoom in"><svg><use href="#add"/></svg></button></div>
+  </div>
+  <div class="stage" id="scanBox"><canvas id="scan" tabindex="0" aria-label="Source. Draw a box or move the crop with the arrow keys."></canvas></div>
+  <div class="caption">
+   <div class="sourceid"><select id="sources" aria-label="Choose the source of the selected cut"></select><a id="origin" target="_blank" rel="noopener noreferrer" title="Open source credits" aria-label="Open source credits"><svg><use href="#link"/></svg></a></div>
+   <div id="credit"></div>
+  </div>
+  <p class="hint">Draw a box or move the crop. Scroll to zoom. Hold Shift and drag to pan.</p>
+ </section>
+ <section id="poster-panel">
+  <div class="heading">
+   <h2><i>02</i> Sheet</h2>
+   <div class="row"><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg><use href="#undo-mark"/></svg></button><button id="new" class="red"><svg><use href="#add"/></svg>New cut</button></div>
+  </div>
+  <div class="stage" id="sheetBox"><canvas id="sheet" width="1600" height="2000" tabindex="0" aria-label="Print. Pick a layer and drag it into position."></canvas></div>
+  <div class="strip" id="strip" aria-label="Cuts from back to front"></div>
+  <p class="hint">Select a cut to see its source. Drag it across the sheet. <button id="solo">Keep only this cut</button></p>
+ </section>
+ <section id="editor">
+  <div class="heading"><h2><i>03</i> Print</h2><div class="row">
+   <button id="back" title="Send backward" aria-label="Send backward"><svg style="transform:rotate(180deg)"><use href="#forward"/></svg></button>
+   <button id="front" title="Bring forward" aria-label="Bring forward"><svg><use href="#forward"/></svg></button>
+   <button id="delete" title="Remove cut" aria-label="Remove cut"><svg><use href="#del"/></svg></button>
+  </div></div>
+  <div id="inspector">
+   <div class="field"><h3>Edge</h3>
+    <div class="seg" id="cut"><button data-v="rect">Straight</button><button data-v="tear">Torn</button><button data-v="oval">Oval</button></div>
+   </div>
+   <div class="field"><h3>Process</h3>
+    <div class="seg" id="mode"><button data-v="raw">Original</button><button data-v="duo">Duotone</button><button data-v="dots">Halftone</button></div>
+   </div>
+   <div id="inks">
+    <div class="palettes" id="palette"></div>
+    <div class="wells">
+     <label><input id="dark" type="color" aria-label="Shadow colour">Shadow</label><button id="swapInk" aria-label="Swap inks" title="Swap inks"><svg><use href="#swap"/></svg></button><label><input id="light" type="color" aria-label="Highlight colour">Light</label>
+    </div>
+   </div>
+   <label class="bar">Contrast <output id="contrastVal"></output><input id="contrast" type="range" min="40" max="280" step="1"></label>
+   <hr>
+   <label class="bar">Width <output id="widthVal"></output><input id="width" type="range" min="3" max="180" step="1"></label>
+   <label class="bar">Rotation <output id="angleVal"></output><input id="angle" type="range" min="-180" max="180" step="1"></label>
+   <button id="fragment" class="wide"><svg><use href="#out"/></svg>Save cut as PNG</button>
+   <p class="hint" id="dimensions"></p>
+  </div>
+ </section>
+</main>
+<div id="note" role="status" hidden></div>
+<dialog id="archive">
+ <div class="top"><h2>Sources</h2><button class="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
+ <p>Search Wikimedia Commons or paste a direct HTTPS image URL. Each new source adds a cut to the sheet.</p>
+ <form id="lookup"><input aria-label="Search term or image URL" id="query" type="search" placeholder="Nadar, Gent 1900, Le Petit Journal…" required><button class="black">Search</button></form>
+ <div id="message" role="status"></div><div id="results"></div>
+ <h3>On your desk</h3><div id="local"></div>
+ <p>Search terms and requests for scans go to Commons. An image URL goes directly to its host. Local files stay in your browser.</p>
+</dialog>
+<dialog id="export">
+ <div class="top"><h2>Save your work</h2><button class="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
+ <label id="location" hidden><input type="checkbox" id="choose"> Choose where to save</label>
+ <button class="choice" id="png"><strong>Whole print</strong><span>PNG · 1600 × 2000 px</span></button>
+ <button class="choice" id="sketch"><strong>p5.js sketch</strong><span>sketch.js with embedded layers, positions and credits</span></button>
+ <button class="choice" id="project"><strong>Editable workspace</strong><span>One offline HTML file with every scan and setting</span></button>
+ <button class="choice" id="record"><strong>Source list</strong><span>JSON with original links, crop coordinates and inks</span></button>
+ <p>The two bundled scans are reduced copies. Check the original file page for reuse terms on new material.</p>
+</dialog>
+<section class="lesson" data-online>
+ <div class="section-tag">From photograph to print</div>
+ <h2>One pair of eyes, twice</h2>
+ <p>Click a face on the sheet to find its original crop. Move the frame over one eye. Add a second cut from the same scan, give it another ink and move it across the first.</p>
+ <pre><code>const portrait = await Merz.archiv('File:Sarah Bernhardt, par Nadar, 1864, sepia.jpg');
+const w = portrait.width, h = portrait.height;
+const eyes = Merz.pluk(portrait, w * .28, h * .205, w * .48, h * .063);
+eyes.duoton('#10294d', '#f7edd1').riss(.55);
+eyes.stempel(20, 40, { scale: 480 / eyes.width });
+eyes.duoton('#b72f19', '#fff1d2');
+eyes.stempel(48, 150, { scale: 480 / eyes.width, mirror: true });</code></pre>
+ <p>Use this inside an async p5.js 2.x setup. The first impression keeps its colour. <a href="../../examples/pluk/">Read the full sketch</a> or <a href="../manifested/">choose another print</a>.</p>
+ <p><a href="../vision.html#credits">Sources and credits</a> · p5.merz 0.4.0 · Sebastien Vanblaere</p>
+</section>
+</div>
+<script src="../../p5.merz.min.js?v=0.4.0" id="merz-lib"></script>
+<script id="library-data" type="application/json">{"sources":[{"name":"Sarah Bernhardt · ca. 1864","by":"Félix Nadar · Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt,_par_Nadar,_1864,_sepia.jpg","rights":"Public domain","data":"nadar.webp","crop":[0.297,0.091,0.505,0.391]},{"name":"L’Aurore · 13 January 1898","by":"Émile Zola · Gallica via Wikimedia Commons","url":"https://commons.wikimedia.org/wiki/File:J%27accuse_-_Gallica_-_page_1.jpg","rights":"Public domain","data":"jaccuse.webp","crop":[0.192,0.038,0.606,0.072]}]}</script>
+<script src="pluk.js" id="desk-js"></script>
+</body>
+</html>

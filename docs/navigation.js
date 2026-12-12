@@ -1,51 +1,50 @@
+// Shared by the landing page, studio, documentation and older sketch pages.
 (() => {
   const script = document.currentScript;
-  const stylesheet = document.createElement('link');
-  stylesheet.rel = 'stylesheet';
-  stylesheet.href = new URL('navigation.css', script.src).href;
-  document.head.append(stylesheet);
-
-  const narrow = matchMedia('(max-width: 760px)');
-  document.querySelectorAll('nav.study-nav').forEach((nav, index) => {
-    if (!nav.querySelector('a[href$="bauteile.html"]')) {
-      const parts = document.createElement('a');
-      parts.href = new URL('bauteile.html', script.src).href;
-      parts.textContent = 'Bauteile';
-      const examples = nav.querySelector('a[href$="examples.html"]');
-      if (examples) examples.after(parts);
-      else nav.append(parts);
-    }
-    const wrapper = document.createElement('div');
-    wrapper.className = 'site-navigation';
-    nav.before(wrapper);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'nav-toggle';
-    button.innerHTML = '<span aria-hidden="true">☰</span><span>Menu</span>';
-    nav.id ||= `site-menu-${index}`;
-    button.setAttribute('aria-controls', nav.id);
-    wrapper.append(button, nav);
-
-    function close(returnFocus = false) {
-      wrapper.classList.remove('is-open');
-      button.setAttribute('aria-expanded', 'false');
-      if (returnFocus) button.focus();
-    }
-    close();
-    button.addEventListener('click', () => {
-      const open = wrapper.classList.toggle('is-open');
-      button.setAttribute('aria-expanded', String(open));
-    });
-    wrapper.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && narrow.matches) close(true);
-    });
-    nav.addEventListener('click', event => {
-      if (event.target.closest('a') && narrow.matches) close(true);
-    });
-    narrow.addEventListener('change', () => {
-      const focusWasInNav = nav.contains(document.activeElement);
-      close(narrow.matches && focusWasInNav);
-      if (!narrow.matches && document.activeElement === button) nav.querySelector('a')?.focus();
-    });
+  const base = new URL('../', script.src);
+  const page = location.pathname.slice(base.pathname.length).replace(/index\.html$/, '');
+  if (document.documentElement.classList.contains('sketch-preview')) return;
+  if (!document.querySelector('link[href*="site.css"]')) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = new URL('site.css?v=4', script.src);
+    document.head.append(css);
+  }
+  const entries = [
+    ['Enter', ''],
+    ['Openings', 'docs/openings.html'],
+    ['Collage', 'docs/collage/'],
+    ['Manifested', 'docs/manifested/'],
+    ['System', 'docs/system.html'],
+    ['Vision', 'docs/vision.html'],
+    ['GitHub', 'https://github.com/seb-prjcts-be/p5.merz']
+  ];
+  const current = entries.find(([, path])=>path===page)?.[0] || 'Openings';
+  document.querySelectorAll('nav.study-nav').forEach(nav=>nav.remove());
+  document.body.classList.add('has-merz-nav');
+  const nav = document.createElement('nav');
+  nav.className = 'site-navigation';
+  nav.id='navbar';
+  nav.setAttribute('aria-label','p5.merz');
+  nav.innerHTML = '<div class="nav-line"><a class="nav-logo"><span>p5</span>.merz</a><button type="button" class="nav-toggle" aria-controls="sections" aria-expanded="false">Menu +</button><ul class="nav-links" id="sections"></ul></div>';
+  nav.querySelector('.nav-logo').href = base.href;
+  entries.forEach(([text,path])=>{
+    const item=document.createElement('li'), a=document.createElement('a');
+    a.href=new URL(path,base).href;
+    a.textContent=text;
+    if(text===current) a.setAttribute('aria-current','page');
+    if(text==='GitHub'){a.target='_blank';a.rel='noopener';}
+    item.append(a);nav.querySelector('ul').append(item);
   });
+  document.body.prepend(nav);
+  const button=nav.querySelector('button');
+  function toggle(open) {
+    nav.classList.toggle('is-open',open);
+    button.setAttribute('aria-expanded',String(open));
+    button.textContent=open?'Close ×':'Menu +';
+  }
+  button.onclick=()=>toggle(!nav.classList.contains('is-open'));
+  nav.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);button.focus();}});
+  document.addEventListener('click',e=>{if(e.target!==button)toggle(false)});
+  nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget))toggle(false)});
 })();

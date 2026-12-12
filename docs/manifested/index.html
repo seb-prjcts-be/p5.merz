@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manifested | p5.merz</title>
+<meta name="description" content="Nine editable collages made with p5.merz and two historical scans.">
+<link rel="canonical" href="https://seb-prjcts-be.github.io/p5.merz/docs/manifested/">
+<meta property="og:title" content="p5.merz · Manifested">
+<meta property="og:description" content="Nine editable collages made with p5.merz and two historical scans.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seb-prjcts-be.github.io/p5.merz/docs/manifested/">
+<meta property="og:image" content="https://seb-prjcts-be.github.io/p5.merz/docs/images/merz-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../site.css?v=4">
+<script defer src="../navigation.js?v=4"></script>
+
+</head><body class="merz-site">
+<main class="inside">
+ <div class="intro">Two scans · Nine prints</div>
+ <h1>Mani<span class="red-ink">fested</span></h1>
+ <p>A portrait of Sarah Bernhardt and a page of <em>L’Aurore</em> are the only two sources on this wall. Open any print in Pluk to move its layers, choose another crop or take the composition into p5.js.</p>
+ <div class="actions"><button type="button" class="action-main" id="surprise" style="border:0;cursor:pointer;font:inherit">Surprise me</button><a href="../vision.html#credits">See the sources</a></div>
+ <div class="print-grid"><a class="print" href="../collage/?print=aurore">
+    <span class="thumb"><img src="aurore.webp" alt="" loading="lazy"></span>
+    <span class="legend">L’Aurore<span aria-hidden="true">↗</span></span>
+    <small>Two scans, six cuts</small>
+  </a>
+<a class="print" href="../collage/?print=regards">
+    <span class="thumb"><img src="regards.webp" alt="" loading="lazy"></span>
+    <span class="legend">Regards<span aria-hidden="true">↗</span></span>
+    <small>Three strips from one negative</small>
+  </a>
+<a class="print" href="../collage/?print=columns">
+    <span class="thumb"><img src="columns.webp" alt="" loading="lazy"></span>
+    <span class="legend">The column<span aria-hidden="true">↗</span></span>
+    <small>Newsprint, circle, masthead</small>
+  </a>
+<a class="print" href="../collage/?print=profile">
+    <span class="thumb"><img src="profile.webp" alt="" loading="lazy"></span>
+    <span class="legend">Profile<span aria-hidden="true">↗</span></span>
+    <small>Two inks in half tone</small>
+  </a>
+<a class="print" href="../collage/?print=echo">
+    <span class="thumb"><img src="echo.webp" alt="" loading="lazy"></span>
+    <span class="legend">Echo<span aria-hidden="true">↗</span></span>
+    <small>A headline repeated four times</small>
+  </a>
+<a class="print" href="../collage/?print=stage">
+    <span class="thumb"><img src="stage.webp" alt="" loading="lazy"></span>
+    <span class="legend">Stage left<span aria-hidden="true">↗</span></span>
+    <small>Printing the paper in green</small>
+  </a>
+<a class="print" href="../collage/?print=fragments">
+    <span class="thumb"><img src="fragments.webp" alt="" loading="lazy"></span>
+    <span class="legend">Interrupted<span aria-hidden="true">↗</span></span>
+    <small>A portrait in four pieces</small>
+  </a>
+<a class="print" href="../collage/?print=margin">
+    <span class="thumb"><img src="margin.webp" alt="" loading="lazy"></span>
+    <span class="legend">Margin<span aria-hidden="true">↗</span></span>
+    <small>The small print takes the lead</small>
+  </a>
+<a class="print" href="../collage/?print=cinq">
+    <span class="thumb"><img src="cinq.webp" alt="" loading="lazy"></span>
+    <span class="legend">Cinq centimes<span aria-hidden="true">↗</span></span>
+    <small>A price, a face, a signature</small>
+  </a></div>
+</main><footer class="merz-footer"><span>p5.merz · 0.4.0</span><span>Sebastien Vanblaere</span></footer>
+<script>document.getElementById('surprise').onclick=()=>{const prints=document.querySelectorAll('.print');location.href=prints[Math.floor(Math.random()*prints.length)].href;};</script>
+</body></html>

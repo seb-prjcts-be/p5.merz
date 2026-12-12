@@ -1,10 +1,10 @@
 # p5.merz
 
-[Showcase](https://seb-prjcts-be.github.io/p5.merz/) · [Examples](https://seb-prjcts-be.github.io/p5.merz/docs/examples.html) · [Bauteile](https://seb-prjcts-be.github.io/p5.merz/docs/bauteile.html) · [Fundsachen](https://seb-prjcts-be.github.io/p5.merz/docs/fundsachen.html) · [Guide](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html) · [About](https://seb-prjcts-be.github.io/p5.merz/docs/about.html)
+[Enter](https://seb-prjcts-be.github.io/p5.merz/) · [Openings](https://seb-prjcts-be.github.io/p5.merz/docs/openings.html) · [Collage](https://seb-prjcts-be.github.io/p5.merz/docs/collage/) · [Manifested](https://seb-prjcts-be.github.io/p5.merz/docs/manifested/) · [System](https://seb-prjcts-be.github.io/p5.merz/docs/system.html) · [Vision](https://seb-prjcts-be.github.io/p5.merz/docs/vision.html)
 
 `p5.merz` gives you graphic building blocks for your own p5.js sketches: a geometric alphabet drawn from paths, named letter parts you can pull apart in a loop, rectangular and oval cuts, inward-torn edges, text stamps from a small printer's case, subtle paper and ink variation, and 28 found pieces cut from scans of Kurt Schwitters' magazine *Merz* (1923–1932). The library handles the repeated mechanics; you draw, combine and place everything in ordinary p5 code. Take an R apart and keep only its bowl, tear a word into four strips, or put the M from the cover of *Merz* 8/9 (1924) next to an M of your own.
 
-The German function names (`satz`, `bauteile`, `schnitt`, `riss`, `andruck`, `stempel`, `fundsachen`) are a nod to Schwitters' studio vocabulary, in the same spirit as `p5.gysin`. [About](https://seb-prjcts-be.github.io/p5.merz/docs/about.html) tells where the affection comes from.
+The German function names (`satz`, `bauteile`, `schnitt`, `riss`, `andruck`, `stempel`, `fundsachen`) are a nod to Schwitters' studio vocabulary, in the same spirit as `p5.gysin`. [Vision](https://seb-prjcts-be.github.io/p5.merz/docs/vision.html) tells where the affection comes from.
 
 ## Install
 
@@ -16,7 +16,7 @@ Load p5.js, then the library, then your sketch. Keep `assets/fonts/` next to the
 <script src="sketch.js"></script>
 ```
 
-The examples pin p5.js 2.3.4, so a sketch that works today works next year. The library uses the p5.js 2.x setup hook to load its fonts before `setup()`; see [Instance mode and modules](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#instance-mode) for a late or module load. `p5.merz.min.js` is the built copy of `p5.merz.js`.
+The examples pin p5.js 2.3.4, so a sketch that works today works next year. The library uses the p5.js 2.x setup hook to load its fonts before `setup()`; see [Instance mode and modules](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#instance-mode) for a late or module load. `p5.merz.min.js` is the built copy of `p5.merz.js`.
 
 ## Quick start
 
@@ -47,19 +47,43 @@ Change the word, the number of strips or a seed and run again.
 
 ## Letters and parts
 
-`Merz.satz('MERZ', { size: 100 })` returns the geometric alphabet as paths: our own drawings for 26 letters, numerals and punctuation. `Merz.bauteile('R')` returns a letter's named parts, and `Merz.bauteil('R', 'bowl')` picks one of them. Pass `x` and `y` to draw directly, pass them to `stempel()`, or draw the points yourself with `vertex()`. [Geometry](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#geometry) and [Bauteile](https://seb-prjcts-be.github.io/p5.merz/docs/bauteile.html).
+`Merz.satz('MERZ', { size: 100 })` returns the geometric alphabet as paths: our own drawings for 26 letters, numerals and punctuation. `Merz.bauteile('R')` returns a letter's named parts, and `Merz.bauteil('R', 'bowl')` picks one of them. Pass `x` and `y` to draw directly, pass them to `stempel()`, or draw the points yourself with `vertex()`. [Geometry](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#geometry) and [Bauteile](https://seb-prjcts-be.github.io/p5.merz/docs/bauteile.html).
 
 ## Cut and tear
 
-`Merz.ausschnitt(source, x, y, width, height)` cuts a rectangle, `rundschnitt()` an oval, `schnitt()` your own convex outline, and `splitter()` a grid of pieces. `Merz.riss(piece, { amount, seed })` tears the edge inward. Sources can be images, graphics, geometry, letter parts or other fragments. `piece.bau()` returns a raster `p5.Image`. [Fragments](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#fragments).
+`Merz.ausschnitt(source, x, y, width, height)` cuts a rectangle, `rundschnitt()` an oval, `schnitt()` your own convex outline, and `splitter()` a grid of pieces. `Merz.riss(piece, { amount, seed })` tears the edge inward. Sources can be images, graphics, geometry, letter parts or other fragments. `piece.bau()` returns a raster `p5.Image`. [Fragments](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#fragments).
 
 ## Stamps
 
-`Merz.stempel(source, x, y, options)` stamps text from the printer's case: `font` is `grotesk` (Archivo, the default) or `antiqua` (Bodoni Moda), with `weight` from 100 to 900 and `stretch` from 62 to 125. Pass an array of strings for multiple lines, with `leading`, `spacing` and `align` (`left`, `center` or `right`). The same call stamps geometry, letter parts and cut fragments, repeated with `repeat`, `stepX`, `stepY` and `offsetX`. `mirror: true` turns a piece over left to right, in place; a list such as `mirror: [false, true]` turns every second copy. [Stempel](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#stempel).
+`Merz.stempel(source, x, y, options)` stamps text from the printer's case: `font` is `grotesk` (Archivo, the default) or `antiqua` (Bodoni Moda), with `weight` from 100 to 900 and `stretch` from 62 to 125. Pass an array of strings for multiple lines, with `leading`, `spacing` and `align` (`left`, `center` or `right`). The same call stamps geometry, letter parts and cut fragments, repeated with `repeat`, `stepX`, `stepY` and `offsetX`. `mirror: true` turns a piece over left to right, in place; a list such as `mirror: [false, true]` turns every second copy. [Stempel](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#stempel).
 
 ## Surface
 
-`Merz.andruck(image, { ink, paper, seed })` treats a raster layer on the CPU: ink loses a little coverage, paper gets subtle tonal clouds, fibre-like streaks and grain. Keep static surface layers in `setup()`. [Surface](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#surface).
+`Merz.andruck(image, { ink, paper, seed })` treats a raster layer on the CPU: ink loses a little coverage, paper gets subtle tonal clouds, fibre-like streaks and grain. Keep static surface layers in `setup()`. [Surface](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#surface).
+
+## Pluk a photograph or newspaper
+
+Open [Pluk](https://seb-prjcts-be.github.io/p5.merz/docs/collage/) to cut a photograph or newspaper by hand. Search Wikimedia Commons, load your own scan, or start with one of [nine editable prints](https://seb-prjcts-be.github.io/p5.merz/docs/manifested/). Print in two inks or halftone. Save the sheet as a PNG, take its layers into a p5.js sketch, or save the whole workspace as an offline HTML file.
+
+The [Pluk sketch](https://seb-prjcts-be.github.io/p5.merz/examples/pluk/) starts with a local portrait of Sarah Bernhardt. Click the print to try a live Wikimedia Commons search. In your own p5.js 2.x sketch you can use the same cuts with any image you loaded yourself.
+
+```js
+async function setup() {
+  createCanvas(600, 760);
+  noLoop();
+  background('#f2ebd6');
+  const source = await Merz.archiv('Gent 1900');
+  const size = Math.floor(Math.min(source.width, source.height) * 0.6);
+  const piece = Merz.pluk(source, 0, 0, size, size);
+  piece.duoton('#10294d', '#f7edd1').riss(0.7);
+  piece.stempel(40, 100, { scale: 520 / size });
+  console.log(source.credit);
+}
+```
+
+`Merz.archiv()` loads the first supported search result. Search order changes. Save `source.credit.title` and pass that exact `File:` title to load the same Commons entry again. For a permanent edition keep the scan itself, since files can be updated. Check the file page for credits and reuse terms. To choose a result before downloading it, use `await Merz.archiv.list('Nadar')`, then pass one of the returned entries to `Merz.archiv()`.
+
+`Merz.pluk()` also accepts a local p5.Image or p5.Graphics. The crop uses the loaded image's coordinates. The two inks colour shadows and highlights and preserve transparency. The handle remembers edits even if you call its methods on separate lines. Each call to `piece.fragment()` gives you the current immutable cut and `piece.bau()` gives you a p5.Image. See the [archive guide](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#archiv).
 
 ## Fundsachen
 
@@ -67,15 +91,15 @@ Change the word, the number of strips or a seed and run again.
 
 ## A sheet or a column that grows
 
-`Merz.blatt({ seed })` is a sheet with time: `blatt.fund(source, options)` places any of the materials above at the current year, `blatt.jahr()` moves on, `blatt.ueberbauen({ deckend })` covers part of the page with planes, and `blatt.zeichne({ jahr })` draws the state up to a year. `Merz.bau({ seed, grund })` is the same idea as a column in WEBGL mode: letters become beams, text from a p5.Font is extruded, images stand as planes, `bau.gips({ deels, open })` covers everything so far with faceted plaster, and `bau.zeichne({ jahr, schnitt })` draws the column up to a year, with a cut that takes the plaster away. Pieces without a position are placed from the seed, so the same calls give the same work. [A sheet or a column that grows](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#werk).
+`Merz.blatt({ seed })` is a sheet with time: `blatt.fund(source, options)` places any of the materials above at the current year, `blatt.jahr()` moves on, `blatt.ueberbauen({ deckend })` covers part of the page with planes, and `blatt.zeichne({ jahr })` draws the state up to a year. `Merz.bau({ seed, grund })` is the same idea as a column in WEBGL mode: letters become beams, text from a p5.Font is extruded, images stand as planes, `bau.gips({ deels, open })` covers everything so far with faceted plaster, and `bau.zeichne({ jahr, schnitt })` draws the column up to a year, with a cut that takes the plaster away. Pieces without a position are placed from the seed, so the same calls give the same work. [A sheet or a column that grows](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#werk).
 
 ## Composition and SVG
 
-`Merz.create()` keeps geometric letters, lines and planes as elements with ids, edits them later and exports editable SVG without font dependencies. Most sketches draw directly on the canvas and do not need a stored composition; it is there when you want clean vectors. [Composition](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#keep-a-composition).
+`Merz.create()` keeps geometric letters, lines and planes as elements with ids, edits them later and exports editable SVG without font dependencies. Most sketches draw directly on the canvas and do not need a stored composition; it is there when you want clean vectors. [Composition](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#keep-a-composition).
 
 ## Colours
 
-`Merz.farbe.grau`, `rot`, `schwarz`, `blau` and `gelb`, also available by index `0` to `4`. `Merz.settings({ rot: '#c4382d' })` returns a palette with your own six-digit hex values. [Colours](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#settings).
+`Merz.farbe.grau`, `rot`, `schwarz`, `blau` and `gelb`, also available by index `0` to `4`. `Merz.settings({ rot: '#c4382d' })` returns a palette with your own six-digit hex values. [Colours](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#settings).
 
 ## Examples
 
@@ -94,7 +118,7 @@ Each page shows its code beside the drawing, with a button to copy the sketch. T
 
 ## Public API
 
-`Merz.ready()`, `settings()`, `satz()`, `bauteile()`, `bauteil()`, `ausschnitt()`, `rundschnitt()`, `schnitt()`, `splitter()`, `riss()`, `andruck()`, `stempel()`, `fundsachen()`, `blatt()`, `bau()`, `schrift()`, `create()`, with `Merz.farbe`, `Merz.palette`, `Merz.characters` and `Merz.version`. The [function reference](https://seb-prjcts-be.github.io/p5.merz/docs/guide.html#api-reference) lists arguments and return values.
+`Merz.ready()`, `settings()`, `satz()`, `bauteile()`, `bauteil()`, `ausschnitt()`, `rundschnitt()`, `schnitt()`, `splitter()`, `riss()`, `andruck()`, `stempel()`, `archiv()`, `archiv.list()`, `pluk()`, `fundsachen()`, `blatt()`, `bau()`, `schrift()`, `create()`, with `Merz.farbe`, `Merz.palette`, `Merz.characters` and `Merz.version`. The [function reference](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#api-reference) lists arguments and return values.
 
 ## Test
 
@@ -106,13 +130,15 @@ npm test
 
 `npm test` checks geometry, stable ids, SVG, cutting, surface, stamps, fonts and the catalogue for source and min-build. [tests/run-browser.html](tests/run-browser.html) runs the browser test pages, including every example page. After editing `assets/fundsachen/catalogue.json`, run `npm run sync:fundsachen`.
 
-Version 0.3.0 is prepared here; it has no release tag yet.
+Version 0.4.0 is available on [GitHub Pages](https://seb-prjcts-be.github.io/p5.merz/).
 
 ## How this was made
 
 Designed and directed by Sebastien Vanblaere, written with AI assistance; the responsibility is his.
 
 ## Licence and credits
+
+The Pluk example includes a resized [portrait of Sarah Bernhardt by Félix Nadar, about 1864](https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt,_par_Nadar,_1864,_sepia.jpg) from Wikimedia Commons (public domain). The studio also includes the [front page of L’Aurore, 13 January 1898](https://commons.wikimedia.org/wiki/File:J%27accuse_-_Gallica_-_page_1.jpg) from Gallica via Wikimedia Commons. Other files retrieved from Commons have their own credits and licences.
 
 The library code is MIT. The scans and the pieces cut from them in `assets/fundsachen/` fall outside that licence; they come from *Merz* 2 and *Merz* 8/9, held by the International Dada Archive, University of Iowa Libraries, see [SOURCES.md](assets/fundsachen/SOURCES.md). The *Merz* 2 reuse record remains to be verified. The bundled p5.js 2.3.4 has its own licence.
 

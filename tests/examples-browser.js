@@ -1,7 +1,7 @@
 // Every example page must draw a canvas without errors or unhandled rejections.
 (async () => {
   const report = document.getElementById('result');
-  const pages = ['bauteile', 'blatt', 'characters', 'free-composition', 'fundsachen', 'poster', 'riss', 'saeule'];
+  const pages = ['bauteile', 'blatt', 'characters', 'free-composition', 'fundsachen', 'pluk', 'poster', 'riss', 'saeule'];
   const lines = [];
   let failed = 0;
   for (const name of pages) {
