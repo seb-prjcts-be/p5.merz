@@ -8,12 +8,12 @@ The German function names (`satz`, `bauteile`, `schnitt`, `riss`, `andruck`, `st
 
 ## Install
 
-In [Small sketches](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html), choose **Copy and open p5 Web Editor**. Replace the contents of `sketch.js` with the copy and press Play. Move the mouse across the word DRUK. The red strips move along with it.
+In [Small sketches](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html), choose **Copy and open p5 Web Editor**. Replace the contents of `sketch.js` with the copy and press Play. The copy adds one line in `setup()` to load p5.merz. Move the mouse across the word DRUK. The red strips move along with it.
 
 If you have a p5.js 2.x sketch open already, put this line in `index.html` after p5.js and before `sketch.js`. **Copy sketch** then gives you the drawing on its own.
 
 ```html
-<script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js?v=0.5.0"></script>
+<script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js?v=0.6.0"></script>
 ```
 
 For a local copy, load p5.js, then the library, then your sketch. Keep `assets/fonts/` next to the library file; it holds the two bundled fonts. `assets/fundsachen/` holds the found pieces, for sketches that use them.
@@ -111,9 +111,20 @@ async function setup() {
 
 `await Merz.fundsachen('001')` loads a found piece from the catalogue (28 cropped letters, numerals, words, rules and printed marks from *Merz* 2 and *Merz* 8/9) as a fragment for `stempel()` and `riss()`; `await Merz.fundsachen('001', x, y, width)` draws it straight away. Every piece has a transparent PNG download, and 17 also include an SVG silhouette. [Catalogue](https://seb-prjcts-be.github.io/p5.merz/docs/fundsachen.html).
 
-## A sheet or a column that grows
+## A letter part in 3D
 
-`Merz.blatt({ seed })` is a sheet with time: `blatt.fund(source, options)` places any of the materials above at the current year, `blatt.jahr()` moves on, `blatt.ueberbauen({ deckend })` covers part of the page with planes, and `blatt.zeichne({ jahr })` draws the state up to a year. `Merz.bau({ seed, grund })` is the same idea as a column in WEBGL mode: letters become beams, text from a p5.Font is extruded, images stand as planes, `bau.gips({ deels, open })` covers everything so far with faceted plaster, and `bau.zeichne({ jahr, schnitt })` draws the column up to a year, with a cut that takes the plaster away. Pieces without a position are placed from the seed, so the same calls give the same work. [A sheet or a column that grows](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#werk).
+In a WEBGL sketch, take the fork of a Y and give it a depth of 48.
+
+```js
+let part = Merz.bauteil('Y', 'fork', { size: 240 });
+let fork = Merz.modell(part, 48);
+```
+
+Make the model once in `setup()`. In `draw()`, `model(fork)` draws the same `p5.Geometry` each time. [Turn the fork](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html#fork) or [stack eleven copies of the bowl of an R](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html#layers).
+
+## A sheet that grows
+
+`Merz.blatt({ seed })` keeps the pieces on a sheet with the year you added them. Place a piece with `blatt.fund(source, options)` and move on a year with `blatt.jahr()`. Cover part of the page with `blatt.ueberbauen({ deckend })`. With `blatt.zeichne({ jahr })` you can go back and see what was there before. [A sheet that grows](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#werk).
 
 ## Composition and SVG
 
@@ -125,7 +136,7 @@ With `Merz.create()` you can keep a letter, a line or a plane and move it later 
 
 ## Examples
 
-- [Small sketches](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html): seven sketches of at most twenty lines each, including a [piece of an R you can save as SVG](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html#bowl).
+- [Small sketches](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html): nine sketches of at most twenty lines each, including a [piece of an R you can save as SVG](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html#bowl).
 - [Riss](https://seb-prjcts-be.github.io/p5.merz/examples/riss/): the geometric alphabet sliced into strips, torn and repeated.
 - [Bauteile](https://seb-prjcts-be.github.io/p5.merz/examples/bauteile/): named letter parts set free in a p5 loop with rotation, scale and open space.
 - [Fundsachen](https://seb-prjcts-be.github.io/p5.merz/examples/fundsachen/): five found pieces from the cover of *Merz* 8/9 beside a geometric M, torn, split and repeated.
@@ -134,9 +145,8 @@ With `Merz.create()` you can keep a letter, a line or a plane and move it later 
 - [Characters](https://seb-prjcts-be.github.io/p5.merz/examples/characters/): all supported characters in the geometric alphabet side by side.
 - [Pluk](https://seb-prjcts-be.github.io/p5.merz/examples/pluk/): a portrait by Nadar and two impressions of the same pair of eyes.
 - [Blatt](https://seb-prjcts-be.github.io/p5.merz/examples/blatt/): six years on one sheet. Use the arrow keys to go back a year.
-- [Säule](https://seb-prjcts-be.github.io/p5.merz/examples/saeule/): turn the column to see which pieces still stick out of the plaster.
 
-Each page shows its code beside the drawing, with a button to copy the sketch. The [studies](https://seb-prjcts-be.github.io/p5.merz/docs/research.html) behind the library stay online.
+Each page shows its code beside the drawing, with a button to copy the sketch. In [Research](https://seb-prjcts-be.github.io/p5.merz/docs/research.html#saeule) you can also turn the column in the Säule study and look under the plaster.
 
 ## Related work
 
@@ -144,7 +154,7 @@ Each page shows its code beside the drawing, with a button to copy the sketch. T
 
 ## Public API
 
-`Merz.ready()`, `settings()`, `satz()`, `bauteile()`, `bauteil()`, `ausschnitt()`, `rundschnitt()`, `schnitt()`, `splitter()`, `riss()`, `andruck()`, `stempel()`, `archiv()`, `archiv.list()`, `pluk()`, `fundsachen()`, `blatt()`, `bau()`, `schrift()`, `create()`, with `Merz.farbe`, `Merz.palette`, `Merz.characters` and `Merz.version`. The [function reference](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#api-reference) lists arguments and return values.
+`Merz.ready()`, `settings()`, `satz()`, `bauteile()`, `bauteil()`, `ausschnitt()`, `rundschnitt()`, `schnitt()`, `splitter()`, `riss()`, `andruck()`, `stempel()`, `archiv()`, `archiv.list()`, `pluk()`, `fundsachen()`, `modell()`, `blatt()`, `bau()`, `schrift()`, `create()`, with `Merz.farbe`, `Merz.palette`, `Merz.characters` and `Merz.version`. The [function reference](https://seb-prjcts-be.github.io/p5.merz/docs/system.html#api-reference) lists arguments and return values.
 
 ## Test
 
@@ -154,7 +164,7 @@ npm run build:min
 npm test
 ```
 
-`npm test` checks geometry, stable ids, SVG, cutting, surface, stamps, fonts and the catalogue for source and min-build. [tests/run-browser.html](tests/run-browser.html) runs the browser test pages, including the nine example pages and the sixteen sketches copied into an empty p5 page. After editing `assets/fundsachen/catalogue.json`, run `npm run sync:fundsachen`.
+`npm test` checks geometry, stable ids, SVG, cutting, surface, stamps, fonts and the catalogue for source and min-build. [tests/run-browser.html](tests/run-browser.html) runs the browser test pages, including eight examples, the Säule study and all eighteen sketches copied into an empty p5 page. After editing `assets/fundsachen/catalogue.json`, run `npm run sync:fundsachen`.
 
 To run the examples locally, start `python3 -m http.server 3000` in the project folder and open `/docs/recipes.html` on that server.
 

@@ -3,15 +3,18 @@
   const report = document.getElementById('result');
   const pages = ['bauteile', 'blatt', 'characters', 'free-composition', 'fundsachen', 'pluk', 'poster', 'riss', 'saeule'];
   const editor = new URLSearchParams(location.search).has('editor');
-  const recipes = ['word', 'bowl', 'twice', 'drawing', 'breath', 'poster', 'found'];
+  const recipes = ['word', 'bowl', 'twice', 'drawing', 'breath', 'poster', 'found', 'fork', 'layers'];
   if (editor) pages.push(...recipes.map(name => 'recipes/' + name));
   async function editorPage(name) {
     const url = name.startsWith('recipes/') ? '../docs/' + name + '.js' : '../examples/' + name + '/sketch.js';
     const response = await fetch(url);
     if (!response.ok) throw new Error('Missing sketch ' + url);
     // Load the working copy from the test server, including its typefaces and scans.
-    const source = MerzEditor.standalone(await response.text())
+    const raw = await response.text();
+    if (name.startsWith('recipes/') && raw.trim().split('\n').length > 20) throw new Error('More than twenty lines in ' + name);
+    const source = MerzEditor.standalone(raw)
       .replaceAll('https://seb-prjcts-be.github.io/p5.merz/', new URL('../', location.href).href);
+    if (source.trim().split('\n').length !== raw.trim().split('\n').length + 1) throw new Error('Expected one extra line to load p5.merz');
     return `<!doctype html><meta charset="utf-8"><script src="../vendor/p5-2.3.4.min.js"></script>
       <main></main><script>${source}</script>`;
   }
@@ -82,7 +85,7 @@
     });
     // Release a WebGL context before the frame goes, so later pages can create their own.
     try {
-      const canvas = frame.contentDocument && frame.contentDocument.querySelector('canvas');
+      const canvas = frame.contentWindow?.p5?.instance?._renderer?.canvas;
       const gl = canvas && !canvas.getContext('2d') && (canvas.getContext('webgl2') || canvas.getContext('webgl'));
       if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext();
     } catch (error) { /* a frame that never loaded has nothing to release */ }

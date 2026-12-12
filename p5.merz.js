@@ -1,4 +1,4 @@
-/* p5.merz 0.5.0 - Sebastien Vanblaere. MIT license.
+/* p5.merz 0.6.0 - Sebastien Vanblaere. MIT license.
  * Geometric letters, named parts, cuts, stamps, colour planes, and a sheet or column that grows over time, for p5.js.
  */
 (function (root) {
@@ -1713,6 +1713,36 @@
       return this;
     }
   }
+  function requireWebGL(p, name) {
+    if (typeof p?.drawingContext?.drawArrays !== 'function' || typeof p.buildGeometry !== 'function') {
+      throw new TypeError(name + ' needs WEBGL mode. Use createCanvas(width, height, WEBGL).');
+    }
+  }
+  // A beam for each stroke, centred on the paths. Leave colour and light to model().
+  function beams(m, depth, p) {
+    const cx = m.left + m.width / 2, cy = m.top + m.height / 2;
+    return p.buildGeometry(() => {
+      for (const path of m.paths) for (let i = 1; i < path.points.length; i++) {
+        const [ax, ay] = path.points[i - 1], [bx, by] = path.points[i];
+        const dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy);
+        const c = length ? dx / length : 1, s = length ? dy / length : 0;
+        p.push();
+        try {
+          // Place and turn the beam without depending on the sketch's angleMode.
+          p.applyMatrix(c,s,0,0, -s,c,0,0, 0,0,1,0, (ax+bx)/2-cx,(ay+by)/2-cy,0,1);
+          p.box(length + path.width, path.width, depth);
+        } finally { p.pop(); }
+      }
+    });
+  }
+  function modell(source, depth = 20, p = root) {
+    if (isContext(depth)) { p = depth; depth = 20; }
+    const paths = Array.isArray(source) ? source.flatMap(part => part?.paths) : source?.paths;
+    if (!validPaths(paths)) throw new TypeError('Merz.modell needs paths from satz(), bauteil() or bauteile().');
+    number(depth, 'depth', .1);
+    requireWebGL(p, 'Merz.modell');
+    return beams({ paths, ...pathBounds(paths) }, depth, p);
+  }
   // A column: pieces at the height of their year, plaster that covers them, a cut that opens it.
   class Bau extends Werk {
     get _keys() { return ['seed', 'grund', 'hoehe', 'boden']; }
@@ -1793,10 +1823,6 @@
       }
       return this._add({ type: 'decke', tris, color, min, max });
     }
-    _webgl(p) {
-      const gl = p.drawingContext;
-      if (!gl || typeof gl.drawArrays !== 'function' || typeof p.buildGeometry !== 'function') throw new TypeError('bau draws in WEBGL mode: createCanvas(width, height, WEBGL)');
-    }
     _cut(items, schnitt) {
       const covers = items.filter(item => item.type === 'decke');
       if (!covers.length || schnitt === 0) return Infinity;
@@ -1808,14 +1834,7 @@
       if (item.gpu && item.gpu.p === p) return item.gpu;
       const m = item.material, gpu = { p };
       if (m.kind === 'paths') {
-        const cx = m.left + m.width / 2, cy = m.top + m.height / 2;
-        gpu.geometry = p.buildGeometry(() => {
-          for (const path of m.paths) for (let i = 1; i < path.points.length; i++) {
-            const [ax, ay] = path.points[i - 1], [bx, by] = path.points[i];
-            p.push(); p.translate((ax + bx) / 2 - cx, (ay + by) / 2 - cy, 0); p.rotateZ(Math.atan2(by - ay, bx - ax));
-            p.box(Math.hypot(bx - ax, by - ay) + path.width, path.width, item.depth); p.pop();
-          }
-        });
+        gpu.geometry = beams(m, item.depth, p);
       } else if (m.kind === 'text') {
         p.push();
         try {
@@ -1865,7 +1884,7 @@
     zeichne(options = {}, p = root) {
       [options, p] = this._context(options, p);
       checkOptions('zeichne', options, ['jahr', 'schnitt', 'licht']);
-      this._webgl(p);
+      requireWebGL(p, 'bau');
       const schnitt = fraction(options.schnitt, 'schnitt', 0), items = this._until(options), cutX = this._cut(items, schnitt);
       p.push();
       try {
@@ -1877,8 +1896,10 @@
     geometrie(options = {}, p = root) {
       [options, p] = this._context(options, p);
       checkOptions('geometrie', options, ['jahr', 'schnitt']);
-      this._webgl(p);
+      requireWebGL(p, 'bau');
       const schnitt = fraction(options.schnitt, 'schnitt', 0), items = this._until(options), cutX = this._cut(items, schnitt);
+      // p5 cannot build a model inside another buildGeometry() call.
+      for (const item of items) if (item.type === 'fund') this._prepare(item, p);
       return p.buildGeometry(() => { for (const item of items) item.type === 'decke' ? this._cover(item, p, cutX) : this._piece(item, p, false); });
     }
   }
@@ -1936,10 +1957,10 @@
       return stempel(piece, placement, p);
     };
   }
-  root.Merz=Object.freeze({version:'0.5.0',palette,farbe:settings(),ready,settings,archiv,pluk,
+  root.Merz=Object.freeze({version:'0.6.0',palette,farbe:settings(),ready,settings,archiv,pluk,
     satz:drawingCall('satz',satz),bauteile:drawingCall('bauteile',bauteile),bauteil:drawingCall('bauteil',bauteil),
     ausschnitt,rundschnitt:drawingCall('rundschnitt',rundschnitt),splitter,schnitt,riss:drawingCall('riss',riss),
     andruck:drawingCall('andruck',andruck),stempel,fundsachen,characters:Object.keys(glyphs).join(''),create:options=>new MerzComposition(options),
-    blatt:(options,p)=>new Blatt(options,p),bau:(options,p)=>new Bau(options,p),schrift});
+    modell,blatt:(options,p)=>new Blatt(options,p),bau:(options,p)=>new Bau(options,p),schrift});
   root.MerzComposition=MerzComposition;
 })(globalThis);

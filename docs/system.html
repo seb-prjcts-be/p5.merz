@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="library.css?v=4"><script defer src="code-style.js"></script>
 </head><body class="reference"><main class="wide"><div class="section-tag">Installation &amp; API reference</div><h1>System</h1><p>One script brings the letters, cuts, archive search and printing tools into your sketch. <a href="collage/">Try Pluk</a> or <a href="https://github.com/seb-prjcts-be/p5.merz/archive/refs/heads/main.zip">download the project</a>.</p>
 <h2 id="editor">In the p5 Web Editor</h2>
-<p>Choose a drawing in <a href="recipes.html">Small sketches</a> and click <strong>Copy and open p5 Web Editor</strong>. Paste over the contents of <code>sketch.js</code> and press Play. The copy loads p5.merz for you.</p>
+<p>Choose a drawing in <a href="recipes.html">Small sketches</a> and click <strong>Copy and open p5 Web Editor</strong>. Paste over the contents of <code>sketch.js</code> and press Play. The copy adds one line to load p5.merz at the start of <code>setup()</code>.</p>
 <p>For a sketch of your own, add this line to <code>index.html</code> after p5.js and before <code>sketch.js</code>. You can then use <strong>Copy sketch</strong> to copy the drawing on its own.</p>
-<pre>&lt;script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js?v=0.5.0"&gt;&lt;/script&gt;</pre>
+<pre>&lt;script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js?v=0.6.0"&gt;&lt;/script&gt;</pre>
 <p>Try <code>Merz.riss('R', 150, 100);</code> after <code>createCanvas(400, 300);</code>. You should see an R with a torn edge.</p>
 <h2>On your computer</h2>
 <p>The examples use p5.js 2.3.4. Keep <code>assets/fonts/</code> beside the library for the two typefaces and <code>assets/fundsachen/</code> for the catalogue.</p>
@@ -26,7 +26,7 @@
 &lt;script src="p5.merz.min.js"&gt;&lt;/script&gt;
 &lt;script src="sketch.js"&gt;&lt;/script&gt;</pre>
 <p><strong>Draw once:</strong> pass <code>x</code> and <code>y</code> to <code>satz()</code>, <code>bauteil()</code>, <code>riss()</code> or <code>andruck()</code> and the piece lands on the canvas. <strong>Repeat, or set text from the printer's case:</strong> <code>stempel()</code>. <strong>Edit later or export SVG:</strong> <code>create()</code>, which keeps letters, lines and planes by id. Geometry and cuts are placed by their top-left corner, stamped text by its baseline; angles are in degrees everywhere.</p>
-<nav class="guide-toc" aria-label="Guide sections"><a href="#direct-drawing">Draw a piece</a> <a href="#stempel">Stempel</a> <a href="#settings">The default colo(u)rs</a> <a href="#geometry">Draw with geometry</a> <a href="#geometry-for-your-own-drawing">Geometry for your own drawing</a> <a href="#fragments">Cut a fragment, change its edge</a> <a href="#surface">Small surface differences</a> <a href="#archiv">Pluk</a> <a href="#fundsachen">Fundsachen</a> <a href="#werk">A sheet or a column that grows</a> <a href="#instance-mode">Instance mode and modules</a> <a href="#keep-a-composition">Keep a composition</a> <a href="#letters-lines-and-planes">Letters, lines and planes</a> <a href="#changing-an-element">Changing an element</a> <a href="#drawing-and-export">Drawing and export</a> <a href="#api-reference">Function reference</a></nav>
+<nav class="guide-toc" aria-label="Guide sections"><a href="#direct-drawing">Draw a piece</a> <a href="#stempel">Stempel</a> <a href="#settings">The default colo(u)rs</a> <a href="#geometry">Draw with geometry</a> <a href="#geometry-for-your-own-drawing">Geometry for your own drawing</a> <a href="#fragments">Cut a fragment, change its edge</a> <a href="#surface">Small surface differences</a> <a href="#archiv">Pluk</a> <a href="#fundsachen">Fundsachen</a> <a href="#modell">A letter part in 3D</a> <a href="#werk">A sheet that grows</a> <a href="#instance-mode">Instance mode and modules</a> <a href="#keep-a-composition">Keep a composition</a> <a href="#letters-lines-and-planes">Letters, lines and planes</a> <a href="#changing-an-element">Changing an element</a> <a href="#drawing-and-export">Drawing and export</a> <a href="#api-reference">Function reference</a></nav>
 <p><a href="#api-reference">Function reference</a> lists the calls and their return values. The sections below include options and short sketches.</p>
 
 <h2 id="direct-drawing">Draw a piece</h2>
@@ -203,30 +203,42 @@ if (hits.length) {
 });</pre><p><code>url</code> points to your downloaded image, relative to the sketch page. You can also use an absolute image URL. Choose either <code>url</code> for one file or <code>baseURL</code> for a folder. Hosted images need to allow cross-origin loading when used from another site.</p><pre>const piece = await Merz.fundsachen('001');
 Merz.stempel(piece, [{ x: 40, y: 60 }]);</pre><p>Load a catalogue sample by its fixed number or name. Use an async setup function with p5.js 2.x. The result is a fragment for <code>riss()</code>, <code>stempel()</code> or <code>bau()</code>. <code>Merz.fundsachen.list()</code> returns the entries, dimensions, crop coordinates and source links without loading images.</p><p>Keep <code>assets/fundsachen/</code> next to the library file. If the library is loaded as a module or evaluated without a script URL, provide <code>baseURL</code> or an explicit image <code>url</code>. The library reports the missing base instead of guessing from the page location. To host the images elsewhere, pass <code>{ baseURL: 'https://your-site.example/samples/' }</code> with the trailing slash. In instance mode use <code>await Merz.fundsachen('001', p)</code>. Images load once per URL and p5 context; each call returns its own fragment. Failed loads can be retried. The default <code>variant: 'ink'</code> loads transparent ink. Choose <code>variant: 'scan'</code> for the original paper or <code>variant: 'svg'</code> for an available SVG silhouette. An unavailable variant raises an error. SVG downloads contain vector paths; loading one through <code>fundsachen()</code> rasterises it at the catalogue dimensions for fragment operations. Use the SVG file directly for vector editing and large-scale output.</p><p><a href="fundsachen.html">Browse the catalogue</a> · <a href="../experiments/merz-fundsachen/">Complete sketch</a></p>
 
-<h2 id="werk">A sheet or a column that grows</h2><pre>const blatt = Merz.blatt({ seed: 8 });
+<h2 id="modell">A letter part in 3D</h2>
+<p>Take the fork of a Y and give it a depth of 48. Drag to turn it and see the sides.</p>
+<pre>let fork;
+
+function setup() {
+  createCanvas(480, 400, WEBGL);
+  let part = Merz.bauteil('Y', 'fork', { size: 240 });
+  fork = Merz.modell(part, 48);
+}
+
+function draw() {
+  background('#edece5');
+  orbitControl();
+  lights();
+  noStroke();
+  fill('#bc4d39');
+  rotateX(-0.4);
+  rotateY(0.5);
+  model(fork);
+}</pre>
+<p>In <code>setup()</code>, <code>Merz.modell(part, 48)</code> makes a <code>p5.Geometry</code> with a beam for each straight stroke. Each beam is as wide as the stroke. The paths are centred at the origin. You can also use all the parts from <code>Merz.bauteile('R')</code> or a word from <code>Merz.satz('TYPE')</code>.</p>
+<p>In <code>draw()</code>, use <a href="https://p5js.org/reference/p5/model/">model()</a> as often as you like. Change the colour or turn the piece between copies. In instance mode, pass your instance last, as in <code>Merz.modell(part, 48, p)</code>.</p>
+<p><a href="recipes.html#fork">Turn the fork of a Y</a> · <a href="recipes.html#layers">Layers of an R</a></p>
+
+<h2 id="werk">A sheet that grows</h2><pre>const blatt = Merz.blatt({ seed: 8 });
 blatt.fund('MERZ', { size: 90 });
 blatt.fund('1924', { font: 'grotesk', size: 18 });
 blatt.jahr();
 blatt.fund(Merz.bauteil('K', 'upper-branch'), { color: Merz.farbe.blau });
 blatt.ueberbauen({ deckend: 0.25, teile: 2 });
-blatt.zeichne({ jahr: 2 });</pre><p>A Blatt keeps pieces with the year they arrived. <code>fund(source, options)</code> accepts the same materials as <code>stempel()</code>: a string as geometric letters, or as text from the printer's case when <code>font</code> is given; geometry from <code>satz()</code>; letter parts; cut pieces and Fundsachen; p5 images and graphics. Options: <code>x</code>, <code>y</code>, <code>angle</code>, <code>scale</code>, <code>color</code>, the letter options <code>size</code>, <code>weight</code>, <code>proportion</code>, <code>spacing</code> and <code>leading</code>, and the text options <code>font</code>, <code>weight</code> and <code>stretch</code>. A piece without <code>x</code> and <code>y</code> is placed by the sheet from its seed, inside <code>width</code> and <code>height</code> (the canvas size unless given). Geometry and images sit on their top-left corner, text on its baseline, as everywhere in the library. It returns the piece's id.</p><p><code>jahr(n)</code> advances the year by one, or by <code>n</code>. <code>ueberbauen({ deckend, teile, color })</code> adds planes that cover a share of the sheet at the current year: <code>deckend</code> is that share, 0 to 1 (default 0.5), spread over <code>teile</code> planes (default 3), in the paper colour unless given. <code>zeichne({ jahr })</code> draws every piece and covering up to a year, in the order they were made, with the current p5 transform. <code>teile()</code> lists the pieces with their year, kind and position; <code>jetzt</code> is the current year.</p><pre>let bau;
-async function setup() {
-  createCanvas(600, 820, WEBGL);
-  const grotesk = await Merz.schrift('grotesk');
-  bau = Merz.bau({ seed: 1923, grund: [160, 160], hoehe: 52, boden: 300 });
-  for (let year = 1; year &lt;= 12; year++) {
-    bau.fund('MERZ', { size: 48, color: Merz.farbe.rot });
-    bau.fund(Merz.bauteil('R', 'bowl', { size: 80 }));
-    if (year % 2 === 0) bau.fund('Merz', { font: grotesk, size: 34, weight: 700 });
-    if (year % 3 === 0) bau.gips({ deels: 0.8, open: 0.2 });
-    bau.jahr();
-  }
-}
-function draw() {
-  background(Merz.farbe.grau);
-  orbitControl();
-  bau.zeichne({ jahr: 11, schnitt: 0 });
-}</pre><p>A Bau is a column in WEBGL mode. The same materials apply, and a p5.Geometry as well. Letter paths become beams, <code>tiefe</code> deep (default about 15% of the piece's size); text with a p5.Font is extruded from the font itself, so load a bundled face with <code>await Merz.schrift('grotesk')</code> or <code>'antiqua'</code>; images and cut pieces stand as planes, <code>breite</code> wide (default half the footprint). A piece without <code>x</code>, <code>y</code> and <code>z</code> is placed in the footprint <code>grund</code> at the height of its year: each year adds <code>hoehe</code> upward from <code>boden</code>. <code>drehung</code> sets the rotation in degrees as <code>[x, y, z]</code>; without it the column turns the piece one of a few ways, from its seed.</p><p><code>gips({ deels, open, color, rand })</code> covers everything so far with faceted plaster at the current year: <code>deels</code> is how far up it reaches, 0 to 1 (default 1, the whole column), <code>open</code> the share of the surface left open as grottoes (default 0.2), <code>rand</code> the margin around the pieces (default 10). <code>zeichne({ jahr, schnitt, licht })</code> draws the column up to a year; <code>schnitt</code> from 0 to 1 takes the plaster away from one side, so the pieces inside show. The library sets three simple lights unless <code>licht: false</code>; the sketch sets the camera, the background and the floor. Geometry is built once per piece and drawing context and drawn with <code>model()</code>. <code>geometrie({ jahr, schnitt })</code> returns one p5.Geometry of the column for <code>saveObj()</code> or your own shader; images become plain planes there.</p><p>Both grow the same way every time for the same seed and the same calls, so the state at any year is a reproducible image. Neither makes the composition for you: pieces arrive when you add them, and plaster comes when you call for it. Text in 3D follows the font weight but not the width of the grotesk, because p5 reads only the weight axis for extrusion.</p>
+blatt.zeichne({ jahr: 2 });</pre><p>A Blatt keeps pieces with the year they arrived. <code>fund(source, options)</code> accepts the same materials as <code>stempel()</code>: a string as geometric letters, or as text from the printer's case when <code>font</code> is given; geometry from <code>satz()</code>; letter parts; cut pieces and Fundsachen; p5 images and graphics. Options: <code>x</code>, <code>y</code>, <code>angle</code>, <code>scale</code>, <code>color</code>, the letter options <code>size</code>, <code>weight</code>, <code>proportion</code>, <code>spacing</code> and <code>leading</code>, and the text options <code>font</code>, <code>weight</code> and <code>stretch</code>. A piece without <code>x</code> and <code>y</code> is placed by the sheet from its seed, inside <code>width</code> and <code>height</code> (the canvas size unless given). Geometry and images sit on their top-left corner, text on its baseline, as everywhere in the library. It returns the piece's id.</p><p><code>jahr(n)</code> advances the year by one, or by <code>n</code>. <code>ueberbauen({ deckend, teile, color })</code> adds planes that cover a share of the sheet at the current year: <code>deckend</code> is that share, 0 to 1 (default 0.5), spread over <code>teile</code> planes (default 3), in the paper colour unless given. <code>zeichne({ jahr })</code> draws every piece and covering up to a year, in the order they were made, with the current p5 transform. <code>teile()</code> lists the pieces with their year, kind and position; <code>jetzt</code> is the current year.</p>
+<details id="bau">
+<summary>Merz.bau() in the Säule study</summary>
+<p><a href="research.html#saeule">Säule</a> keeps the pieces by year, as a sheet does. <a href="../examples/saeule/">Open the column and its sketch</a>.</p>
+<p>A Bau is a column in WEBGL mode. The same materials apply, and a p5.Geometry as well. Letter paths become beams, <code>tiefe</code> deep (default about 15% of the piece's size); text with a p5.Font is extruded from the font itself, so load a bundled face with <code>await Merz.schrift('grotesk')</code> or <code>'antiqua'</code>; images and cut pieces stand as planes, <code>breite</code> wide (default half the footprint). A piece without <code>x</code>, <code>y</code> and <code>z</code> is placed in the footprint <code>grund</code> at the height of its year: each year adds <code>hoehe</code> upward from <code>boden</code>. <code>drehung</code> sets the rotation in degrees as <code>[x, y, z]</code>; without it the column turns the piece one of a few ways, from its seed.</p><p><code>gips({ deels, open, color, rand })</code> covers everything so far with faceted plaster at the current year: <code>deels</code> is how far up it reaches, 0 to 1 (default 1, the whole column), <code>open</code> the share of the surface left open as grottoes (default 0.2), <code>rand</code> the margin around the pieces (default 10). <code>zeichne({ jahr, schnitt, licht })</code> draws the column up to a year; <code>schnitt</code> from 0 to 1 takes the plaster away from one side, so the pieces inside show. The library sets three simple lights unless <code>licht: false</code>; the sketch sets the camera, the background and the floor. Geometry is built once per piece and drawing context and drawn with <code>model()</code>. <code>geometrie({ jahr, schnitt })</code> returns one p5.Geometry of the column for <code>saveObj()</code> or your own shader; images become plain planes there.</p><p>The seed and the order in which you add the pieces determine their positions. For extruded text, p5 reads the weight of the font. The width of the grotesk stays the same.</p>
+</details>
 
 <h2 id="instance-mode">Instance mode and modules</h2>
 <p>Every drawing call takes the p5 instance or graphics buffer as its last argument, with or without options: <code>Merz.stempel('A', 10, 20, p)</code>, <code>Merz.riss('R', 150, 100, { size: 160 }, p)</code>, <code>Merz.andruck(layer, { ink: 0.2 }, p)</code>, <code>await Merz.fundsachen('001', 40, 60, 140, p)</code>. <code>piece.bau(p)</code> and <code>work.draw(p)</code> take it first. <code>Merz.blatt(options, p)</code> and <code>Merz.bau(options, p)</code> keep the instance for their <code>fund()</code> placement; <code>zeichne(options, p)</code> and <code>geometrie(options, p)</code> can still take another context. Omit it in global mode.</p>
@@ -286,8 +298,9 @@ const source = work.exportSVG({ title: 'My composition' });</pre><p>SVG contains
 <tr><td><code>Merz.archiv.list(query, options)</code></td><td>A Promise for Commons entries in search order. The limit is 1–25, default 10. Supported images are JPEG, PNG, WebP and AVIF. The limit applies before filtering. <a href="#archiv">Choose a source</a>.</td></tr>
 <tr><td><code>Merz.archiv(query, options, p)</code></td><td>A Promise for a loaded source. Pass a search term, a File: title, or one entry from archiv.list. Index defaults to 0.</td></tr>
 <tr><td><code>Merz.pluk(source, x, y, width, height, options)</code></td><td>Cut a rectangle or oval from an archive source, p5.Image or p5.Graphics. The handle has duoton, riss, stempel, fragment and bau methods. Its credit is null for a local image.</td></tr>
-<tr><td><code>Merz.blatt({ seed, width, height }, p)</code></td><td>A new sheet with time. Defaults: seed 1, the canvas size. <a href="#werk">A sheet or a column that grows</a>.</td></tr>
-<tr><td><code>Merz.bau({ seed, grund, hoehe, boden }, p)</code></td><td>A new column with time, for WEBGL mode. Defaults: seed 1, footprint 160 × 160, 52 units per year, floor at 0. Seeds are safe integers.</td></tr>
+<tr><td><code>Merz.modell(source, depth, p)</code></td><td>A new <code>p5.Geometry</code> for <code>model()</code> in WEBGL. Pass a letter part, an array of parts or the paths from <code>satz()</code>. Depth defaults to 20, with a minimum of 0.1. <a href="#modell">A letter part in 3D</a>.</td></tr>
+<tr><td><code>Merz.blatt({ seed, width, height }, p)</code></td><td>A new sheet with time. Defaults: seed 1, the canvas size. <a href="#werk">A sheet that grows</a>.</td></tr>
+<tr><td><code>Merz.bau({ seed, grund, hoehe, boden }, p)</code></td><td>A column in WEBGL, as in the <a href="#bau">Säule study</a>. Defaults: seed 1, footprint 160 × 160, 52 units per year, floor at 0. Seeds are safe integers.</td></tr>
 <tr><td><code>Merz.schrift(name, { fontsURL }, p)</code></td><td>A Promise for a p5.Font: <code>grotesk</code> or <code>antiqua</code> from the bundled folder, loaded once per face and context. For text in <code>bau()</code>. A failed load can be retried.</td></tr>
 <tr><td><code>Merz.create({ width, height, background })</code></td><td>A new composition. Defaults: 600 × 600, background <code>#f7f7f2</code>. Dimensions must be at least 1; use <code>null</code> for no background. Does not create a canvas.</td></tr>
 </tbody></table>
@@ -321,4 +334,4 @@ const source = work.exportSVG({ title: 'My composition' });</pre><p>SVG contains
 <tr><td><code>work.downloadSVG(filename)</code></td><td>No return value. Requests a browser download; the default filename is <code>p5.merz.svg</code>.</td></tr>
 </tbody></table>
 <p><code>Merz.version</code> is the library version. <code>Merz.characters</code> lists supported glyphs, excluding spaces and newlines. <code>Merz.farbe</code> holds the default palette with German names and indices 0–4. <code>Merz.palette</code> holds the same base colours under <code>paper</code>, <code>ink</code>, <code>red</code>, <code>blue</code> and <code>yellow</code>; <code>settings(options)</code> returns a separate custom palette.</p>
-</main><footer class="merz-footer"><span>p5.merz · 0.5.0</span><span>Sebastien Vanblaere</span></footer></body></html>
+</main><footer class="merz-footer"><span>p5.merz · 0.6.0</span><span>Sebastien Vanblaere</span></footer></body></html>

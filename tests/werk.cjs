@@ -13,6 +13,12 @@ for (const file of ['p5.merz.js', 'p5.merz.min.js']) {
   const ctx = {};
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), ctx);
   const M = ctx.Merz;
+  const fork = M.bauteil('Y', 'fork');
+  for (const bad of [null, [], 'Y', { paths: [] }, M.ausschnitt(fork, 0, 0, 20, 20)]) {
+    assert.throws(() => M.modell(bad), /Merz.modell needs paths/);
+  }
+  for (const depth of [0, -1, NaN, Infinity, '10']) assert.throws(() => M.modell(fork, depth), /depth/);
+  assert.throws(() => M.modell(fork, 10, recorder().p), /WEBGL/);
   // Blatt: ids, years, seeded placement, coverings and drawing up to a year.
   const blatt = M.blatt({ seed: 7, width: 600, height: 760 });
   assert.equal(blatt.jetzt, 1);

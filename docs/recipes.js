@@ -6,7 +6,9 @@
     drawing: 'Move the line with get() just below circle(). The strip picks up the circle and the paper. The blue lines are still to come.',
     breath: 'The seven forks belong to a Y. Take out the + i * .45 and they all move together.',
     poster: 'Each strip comes out of the last print. After ninety impressions the drawing stops. Try ten.',
-    found: 'The M comes from the cover of Merz 8/9, set by El Lissitzky. Move the first stempel() below the loop to lay the M over the lines.'
+    found: 'The M comes from the cover of Merz 8/9, set by El Lissitzky. Move the first stempel() below the loop to lay the M over the lines.',
+    fork: 'Drag to turn the fork of the Y. Change 48 to 4 in modell() and look at it from the side.',
+    layers: 'Move the mouse across the drawing. The eleven layers line up in the middle. Try changing the depth from 7 to 20 to close the gaps.'
   };
   const links = document.querySelectorAll('.guide-toc a');
   const sketch = document.getElementById('sketch');
@@ -24,7 +26,7 @@
     frame.srcdoc = `<!doctype html><meta charset="utf-8">
       <style>body{margin:0}canvas{display:block;width:100%!important;height:auto!important}</style>
       <script src="../vendor/p5-2.3.4.min.js"></script>
-      <script src="../p5.merz.min.js?v=0.5.0"></script>
+      <script src="../p5.merz.min.js?v=0.6.0"></script>
       <main></main><script>${local}</script>`;
     pause.hidden = !moving;
     again.hidden = name !== 'poster';

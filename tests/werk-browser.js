@@ -29,6 +29,24 @@ async function setup() {
     p.push(); p.background(247, 247, 242); p.camera(0, -60, 520, 0, 20, 0, 0, 1, 0); bau.zeichne(options, p); p.pop();
   }
   const bau = column({}, globalThis);
+  // Export a fresh column before drawing it. p5 forbids nested buildGeometry calls.
+  const firstModel = bau.geometrie({ jahr: 2 });
+  check('geometrie works before zeichne', firstModel.vertices.length > 100 && firstModel.faces.length > 50);
+  const fork = Merz.bauteil('Y', 'fork', { size: 120 });
+  const solid = Merz.modell(fork, 24);
+  const bounds = solid.calculateBoundingBox();
+  check('a freestanding fork has the requested depth', solid instanceof p5.Geometry && bounds.size.z === 24);
+  check('the fork turns about its centre', ['x','y','z'].every(axis => Math.abs(bounds.min[axis] + bounds.max[axis]) < .001));
+  const word = Merz.modell(Merz.satz('24'));
+  check('a word uses the default depth', word.calculateBoundingBox().size.z === 20);
+  angleMode(DEGREES);
+  const tilted = Merz.modell(Merz.bauteile('K'), 10);
+  check('modell keeps the sketch angle mode', angleMode() === DEGREES);
+  angleMode(RADIANS);
+  const upright = Merz.modell(Merz.bauteile('K'), 10);
+  check('the same beams in degrees and radians', tilted.vertices.every((v,i) => v.dist(upright.vertices[i]) < .001));
+  push(); background(250); noStroke(); fill(20); model(solid); pop();
+  check('a letter part draws with p5 model()', dark(globalThis) > 400);
   check('teile lists seven pieces', bau.teile().length === 7);
   view(globalThis, bau, { jahr: 3 });
   const full = snapshot(globalThis), fullDark = dark(globalThis);
@@ -41,8 +59,8 @@ async function setup() {
   check('the cut takes the plaster away', differ(cut, full) > 200);
   view(globalThis, bau, { jahr: 3 });
   check('the same view draws the same pixels', differ(snapshot(globalThis), full) === 0);
-  const model = bau.geometrie({ jahr: 3 });
-  check('geometrie returns geometry', !!model && Array.isArray(model.vertices) && model.vertices.length > 100 && Array.isArray(model.faces) && model.faces.length > 50);
+  const fullModel = bau.geometrie({ jahr: 3 });
+  check('geometrie includes the new year', fullModel.vertices.length > firstModel.vertices.length);
   const noLight = snapshot(globalThis);
   view(globalThis, bau, { jahr: 3, licht: false });
   check('licht false changes the shading', differ(snapshot(globalThis), noLight) > 100);
@@ -70,6 +88,9 @@ async function setup() {
   check('sheet covering shows yellow', (() => { for (let i = 0; i < sheetFull.length; i += 4) if (sheetFull[i] > 200 && sheetFull[i + 1] > 150 && sheetFull[i + 2] < 100) return true; return false; })());
   new p5(p => { p.setup = () => {
     p.createCanvas(300, 300, p.WEBGL); p.pixelDensity(1); p.noLoop();
+    const part = Merz.modell(fork, 24, p);
+    check('instance mode gives the same fork', part.vertices.length === solid.vertices.length && part.vertices.every((v,i) => v.dist(solid.vertices[i]) < .001));
+    check('instance mode can omit depth', Merz.modell(fork, p).calculateBoundingBox().size.z === 20);
     const other = column({}, p);
     view(p, other, { jahr: 3 });
     const b = snapshot(p);

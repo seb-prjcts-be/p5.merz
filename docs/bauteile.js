@@ -29,7 +29,7 @@
     const frame = document.createElement('iframe');
     frame.title = title;
     frame.loading = 'eager';
-    frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#f7f7f2}body{display:grid;place-items:center}canvas{display:block;max-width:100%;height:auto!important}</style><script defer src="${new URL('vendor/p5-2.3.4.min.js', base)}"></script><script defer src="${new URL('p5.merz.js?v=0.5.0', base)}"></script></head><body><script>${source}</script></body></html>`;
+    frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#f7f7f2}body{display:grid;place-items:center}canvas{display:block;max-width:100%;height:auto!important}</style><script defer src="${new URL('vendor/p5-2.3.4.min.js', base)}"></script><script defer src="${new URL('p5.merz.js?v=0.6.0', base)}"></script></head><body><script>${source}</script></body></html>`;
     table.querySelector('tbody td:last-child').append(frame);
     const link = document.createElement('a');
     link.href = `guide.html#${['satz', 'bauteile', 'bauteil'].includes(name) ? 'geometry' : ['ausschnitt', 'rundschnitt', 'schnitt', 'riss'].includes(name) ? 'fragments' : name === 'andruck' ? 'surface' : name}`;

@@ -1,29 +1,14 @@
 // The Web Editor accepts a p5 version in its URL. The sketch goes on the clipboard.
 window.MerzEditor = (() => {
   const editor = 'https://editor.p5js.org/?version=2.3.4&sound=false';
-  const library = 'https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js?v=0.5.0';
+  const library = 'https://seb-prjcts-be.github.io/p5.merz/p5.merz.mjs?v=0.6.0';
 
   function standalone(source) {
     // All the sketches on these pages start in setup(). Keep draw() and the
     // mouse and key functions where p5 looks for them.
     const setup = /^(?:async )?function setup\(\) \{/m;
     if (!setup.test(source)) throw new Error('This sketch needs a setup() function.');
-    return source.replace(setup, 'async function setup() {\n  await loadMerz();') + `
-
-// You can leave this out if you load p5.merz in index.html.
-async function loadMerz() {
-  if (!window.Merz) {
-    await new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = '${library}';
-      script.onload = resolve;
-      script.onerror = () => reject(new Error('Could not load p5.merz.'));
-      document.head.append(script);
-    });
-  }
-  await Merz.ready().catch(() => console.warn('Using the browser fonts.'));
-}
-`;
+    return source.replace(setup, `async function setup() {\n  await import('${library}');`);
   }
 
   function copyButtons(pre, source) {
