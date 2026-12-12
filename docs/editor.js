@@ -1,7 +1,7 @@
-// The Web Editor accepts a p5 version in its URL. The sketch goes on the clipboard.
+// Open a saved sketch directly. For other examples, copy the code into a new sketch.
 window.MerzEditor = (() => {
   const editor = 'https://editor.p5js.org/?version=2.3.4&sound=false';
-  const library = 'https://seb-prjcts-be.github.io/p5.merz/p5.merz.mjs?v=0.6.0';
+  const library = 'https://seb-prjcts-be.github.io/p5.merz/p5.merz.mjs';
 
   function standalone(source) {
     // All the sketches on these pages start in setup(). Keep draw() and the
@@ -11,7 +11,7 @@ window.MerzEditor = (() => {
     return source.replace(setup, `async function setup() {\n  await import('${library}');`);
   }
 
-  function copyButtons(pre, source) {
+  function copyButtons(pre, source, project) {
     const row = document.createElement('div');
     row.className = 'sketch-actions';
     const status = document.createElement('span');
@@ -19,9 +19,17 @@ window.MerzEditor = (() => {
     const copy = document.createElement('button');
     copy.type = 'button';
     copy.textContent = 'Copy sketch';
-    const open = document.createElement('button');
-    open.type = 'button';
-    open.textContent = 'Copy and open p5 Web Editor';
+    const open = document.createElement(project ? 'a' : 'button');
+    if (project) {
+      open.href = project;
+      open.target = '_blank';
+      open.rel = 'noopener';
+      open.textContent = 'Open in p5 Web Editor';
+    } else {
+      open.type = 'button';
+      open.textContent = 'Copy and open p5 Web Editor';
+      open.onclick = () => transfer(true);
+    }
     const link = document.createElement('a');
     link.href = editor;
     link.target = '_blank';
@@ -56,7 +64,6 @@ window.MerzEditor = (() => {
     }
 
     copy.onclick = () => transfer(false);
-    open.onclick = () => transfer(true);
     row.append(copy, open, status, link, manual);
     pre.before(row);
   }

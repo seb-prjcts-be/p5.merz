@@ -12,8 +12,11 @@
     // Load the working copy from the test server, including its typefaces and scans.
     const raw = await response.text();
     if (name.startsWith('recipes/') && raw.trim().split('\n').length > 20) throw new Error('More than twenty lines in ' + name);
-    const source = MerzEditor.standalone(raw)
-      .replaceAll('https://seb-prjcts-be.github.io/p5.merz/', new URL('../', location.href).href);
+    const copy = MerzEditor.standalone(raw);
+    if (!copy.includes("await import('https://seb-prjcts-be.github.io/p5.merz/p5.merz.mjs');")) {
+      throw new Error('Expected the direct p5.merz import in ' + name);
+    }
+    const source = copy.replaceAll('https://seb-prjcts-be.github.io/p5.merz/', new URL('../', location.href).href);
     if (source.trim().split('\n').length !== raw.trim().split('\n').length + 1) throw new Error('Expected one extra line to load p5.merz');
     return `<!doctype html><meta charset="utf-8"><script src="../vendor/p5-2.3.4.min.js"></script>
       <main></main><script>${source}</script>`;

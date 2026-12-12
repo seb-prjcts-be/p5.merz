@@ -16,9 +16,12 @@
 <link rel="stylesheet" href="library.css?v=4"><script defer src="code-style.js"></script>
 </head><body class="reference"><main class="wide"><div class="section-tag">Installation &amp; API reference</div><h1>System</h1><p>One script brings the letters, cuts, archive search and printing tools into your sketch. <a href="collage/">Try Pluk</a> or <a href="https://github.com/seb-prjcts-be/p5.merz/archive/refs/heads/main.zip">download the project</a>.</p>
 <h2 id="editor">In the p5 Web Editor</h2>
-<p>Choose a drawing in <a href="recipes.html">Small sketches</a> and click <strong>Copy and open p5 Web Editor</strong>. Paste over the contents of <code>sketch.js</code> and press Play. The copy adds one line to load p5.merz at the start of <code>setup()</code>.</p>
-<p>For a sketch of your own, add this line to <code>index.html</code> after p5.js and before <code>sketch.js</code>. You can then use <strong>Copy sketch</strong> to copy the drawing on its own.</p>
-<pre>&lt;script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js?v=0.6.0"&gt;&lt;/script&gt;</pre>
+<p>Choose a drawing in <a href="recipes.html">Small sketches</a>, click <strong>Open in p5 Web Editor</strong> and press Play. You can also browse all nine in the <a href="https://editor.p5js.org/seb_prjcts.be/collections/mn-WHAq6f">MERZ collection</a>.</p>
+<p>For the longer <a href="examples.html">examples</a>, choose <strong>Copy and open p5 Web Editor</strong>. Paste over the contents of <code>sketch.js</code> and press Play. The copy adds this line at the start of <code>setup()</code>.</p>
+<pre>await import('https://seb-prjcts-be.github.io/p5.merz/p5.merz.mjs');</pre>
+<p>For a sketch of your own, use that line inside <code>async function setup()</code> or add the script below to <code>index.html</code> after p5.js and before <code>sketch.js</code>. Both addresses follow the version of p5.merz on this site.</p>
+<pre>&lt;script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js"&gt;&lt;/script&gt;</pre>
+<p>If you load the library in <code>index.html</code>, use <strong>Copy sketch</strong> to copy the drawing on its own.</p>
 <p>Try <code>Merz.riss('R', 150, 100);</code> after <code>createCanvas(400, 300);</code>. You should see an R with a torn edge.</p>
 <h2>On your computer</h2>
 <p>The examples use p5.js 2.3.4. Keep <code>assets/fonts/</code> beside the library for the two typefaces and <code>assets/fundsachen/</code> for the catalogue.</p>

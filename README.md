@@ -8,12 +8,18 @@ The German function names (`satz`, `bauteile`, `schnitt`, `riss`, `andruck`, `st
 
 ## Install
 
-In [Small sketches](https://seb-prjcts-be.github.io/p5.merz/docs/recipes.html), choose **Copy and open p5 Web Editor**. Replace the contents of `sketch.js` with the copy and press Play. The copy adds one line in `setup()` to load p5.merz. Move the mouse across the word DRUK. The red strips move along with it.
+Open [Tear a word](https://editor.p5js.org/seb_prjcts.be/sketches/-dfW_wXo9) in the p5 Web Editor and press Play. Move the mouse across the word DRUK. The red strips move along with it. You can try all nine small sketches in the [MERZ collection](https://editor.p5js.org/seb_prjcts.be/collections/mn-WHAq6f).
 
 If you have a p5.js 2.x sketch open already, put this line in `index.html` after p5.js and before `sketch.js`. **Copy sketch** then gives you the drawing on its own.
 
 ```html
-<script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js?v=0.6.0"></script>
+<script src="https://seb-prjcts-be.github.io/p5.merz/p5.merz.min.js"></script>
+```
+
+Or put this line at the start of `async function setup()` in `sketch.js`. The longer [examples](https://seb-prjcts-be.github.io/p5.merz/docs/examples.html) include it when you choose **Copy and open p5 Web Editor**.
+
+```js
+await import('https://seb-prjcts-be.github.io/p5.merz/p5.merz.mjs');
 ```
 
 For a local copy, load p5.js, then the library, then your sketch. Keep `assets/fonts/` next to the library file; it holds the two bundled fonts. `assets/fundsachen/` holds the found pieces, for sketches that use them.

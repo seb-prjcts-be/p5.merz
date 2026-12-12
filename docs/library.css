@@ -26,6 +26,8 @@
 .sketch-actions button { padding:8px 12px; font:inherit; }
 .sketch-actions button:nth-child(2) { background:var(--ink); color:var(--paper); }
 .sketch-actions button:nth-child(2):hover { background:var(--red); }
+.recipes main .sketch-actions a:nth-child(2) { padding:8px 12px; background:var(--ink); color:var(--paper); text-decoration:none; }
+.recipes main .sketch-actions a:nth-child(2):is(:hover,:focus-visible) { background:var(--red); }
 .sketch-actions textarea { width:100%; min-height:130px; }
 .sketch-actions span:empty { display:none; }
 .bauteile-table .sketch-actions { padding:12px 16px 0; }

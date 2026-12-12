@@ -2,7 +2,7 @@ let bowl;
 function setup() {
   createCanvas(480, 400, WEBGL);
   ortho();
-  let part = Merz.bauteil('R', 'bowl', { size: 180, weight: 0.4 });
+  let part = Merz.bauteil('R', 'bowl', { size: 220, weight: 0.2 });
   bowl = Merz.modell(part, 7);
 }
 function draw() {

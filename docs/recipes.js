@@ -62,11 +62,12 @@
   async function select() {
     const key = location.hash.slice(1);
     const name = Object.hasOwn(hints, key) ? key : 'word';
-    let title;
+    let title, project;
     for (const link of links) {
       if (link.hash === '#' + name) {
         link.setAttribute('aria-current', 'true');
         title = link.textContent;
+        project = link.dataset.editor;
       } else link.removeAttribute('aria-current');
     }
     request?.abort();
@@ -80,7 +81,7 @@
       const pre = document.createElement('pre');
       pre.textContent = source;
       sketch.replaceChildren(pre);
-      MerzEditor.copyButtons(pre, source);
+      MerzEditor.copyButtons(pre, source, project);
     } catch (error) {
       if (error.name === 'AbortError') return;
       print.replaceChildren();
