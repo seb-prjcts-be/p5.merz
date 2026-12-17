@@ -11,7 +11,7 @@
     if(type==='line'){const {x2,y2,...style}=opts;call=`work.line(${x}, ${y}, ${x+x2}, ${y+y2}, ${JSON.stringify(style)})`;}
     if(item.angle||item.scale!==1)return `  const ${id.replace('-','')} = ${call};\n  work.update(${id.replace('-','')}, ${JSON.stringify({angle:item.angle,scale:item.scale})});`;
     return '  '+call+';';
-  });return `let work;\n\nfunction setup() {\n  createCanvas(900, 900);\n  noLoop();\n  work = Merz.create({ width: 900, height: 900 });\n${lines.join('\n')}\n}\n\nfunction draw() {\n  work.draw();\n}`;}
+  });return `let work;\n\nfunction setup() {\n  createCanvas(900, 900);\n  pixelDensity(2);\n  smooth();\n  noLoop();\n  work = Merz.create({ width: 900, height: 900 });\n${lines.join('\n')}\n}\n\nfunction draw() {\n  work.draw();\n}`;}
   function populate(){
     list.replaceChildren();composition.items().forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.id+' - '+({text:'text',plane:'plane',line:'line'}[item.type])+(item.type==='text'?' '+item.text:'');list.append(option);});
     if(!composition.items().length){chosen=null;form.hidden=true;}else{if(!composition.items().some(i=>i.id===chosen))chosen=composition.items().at(-1).id;list.value=chosen;form.hidden=false;const item=composition.get(chosen);
@@ -25,5 +25,5 @@
   for(const [button,method] of [['front','bringToFront'],['back','sendToBack'],['remove','remove']])document.getElementById(button).addEventListener('click',()=>{if(chosen){composition[method](chosen);populate();}});
   document.getElementById('restart').addEventListener('click',()=>{starter();document.getElementById('error').textContent='';populate();});
   document.getElementById('download').addEventListener('click',()=>composition.downloadSVG());
-  starter();populate();new p5(p=>{p.setup=()=>{p.createCanvas(900,900).parent('composition');p.pixelDensity(1);p.noLoop();painter=p;populate();};p.draw=()=>composition.draw(p);});
+  starter();populate();new p5(p=>{p.setup=()=>{p.createCanvas(900,900).parent('composition');p.pixelDensity(2);p.smooth();p.noLoop();painter=p;populate();};p.draw=()=>composition.draw(p);});
 })();
